@@ -21,6 +21,7 @@ export type Database = {
           status: string
           synced_at: string
         }
+        ComputedFields: never
         Insert: {
           events_count?: number
           id?: string
@@ -44,6 +45,7 @@ export type Database = {
           reason: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
