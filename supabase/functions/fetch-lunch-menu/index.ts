@@ -4,8 +4,9 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Brunswick moved to Finalsite's new calendar; the old .ics feed no longer works.
-// We read the Upper School dining calendar element and each event's detail.
+// Primary source: Brunswick's free public iCal feed for the US Dining Menu (calendar 351).
+// The HTML calendar pages sit behind a bot check, so they are only a fallback.
+const ICS_URL = "https://my.brunswickschool.org/calendar/calendar_351.ics";
 const BASE = "https://my.brunswickschool.org";
 const US_ELEMENT_ID = "10094"; // Upper School tab grid (calendar 351)
 const TITLE = "US Lunch Menu";
@@ -61,12 +62,45 @@ async function fetchItems(id: string): Promise<string[]> {
     .filter((l) => l.length > 0 && l.toLowerCase() !== "lunch");
 }
 
+function unescapeIcs(v: string): string {
+  return v.replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1");
+}
+
+async function fromIcs(): Promise<MenuEvent[]> {
+  const res = await fetch(ICS_URL, { headers: { "User-Agent": "Mozilla/5.0 WickCentral" }, redirect: "follow" });
+  if (!res.ok) return [];
+  const text = (await res.text()).replace(/\r?\n[ \t]/g, "");
+  if (!text.includes("BEGIN:VCALENDAR")) return [];
+  const byDate = new Map<string, string[]>();
+  for (const block of text.split("BEGIN:VEVENT").slice(1)) {
+    const date = block.match(/DTSTART[^:\r\n]*:(\d{4})(\d{2})(\d{2})/);
+    const summary = block.match(/\nSUMMARY:(.*)/)?.[1]?.trim() ?? "";
+    const desc = block.match(/\nDESCRIPTION:(.*)/)?.[1] ?? "";
+    if (!date || !summary.toLowerCase().includes("lunch")) continue;
+    const key = `${date[1]}-${date[2]}-${date[3]}`;
+    const items = unescapeIcs(desc)
+      .replace(/<br\s*\/?>|<\/p>|<\/li>/gi, "\n")
+      .replace(/<[^>]*>/g, "")
+      .split("\n")
+      .map((l) => decode(l).replace(/\s+/g, " ").trim())
+      .filter((l) => l.length > 0 && l.toLowerCase() !== "lunch");
+    if (items.length > 0 && !byDate.has(key)) byDate.set(key, items);
+  }
+  return [...byDate.entries()].sort().map(([date, items]) => ({ date, items }));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   try {
+    const icsEvents = await fromIcs().catch((e) => { console.error("ICS feed failed:", e); return []; });
+    if (icsEvents.length > 0) {
+      return new Response(JSON.stringify({ events: icsEvents }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=900" },
+      });
+    }
     const now = new Date();
     const months = [-1, 0, 1].map((o) => {
       const d = new Date(now.getFullYear(), now.getMonth() + o, 1);
