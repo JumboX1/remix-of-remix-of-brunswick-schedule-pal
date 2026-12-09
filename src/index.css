@@ -45,38 +45,39 @@
   }
 
   .dark {
-    --background: 20 16% 10%;
-    --foreground: 30 18% 93%;
+    color-scheme: dark;
+    --background: 24 8% 6.5%;
+    --foreground: 32 16% 91%;
 
-    --card: 20 15% 14%;
-    --card-foreground: 30 18% 93%;
+    --card: 24 7% 10.5%;
+    --card-foreground: 32 16% 91%;
 
-    --popover: 20 15% 14%;
-    --popover-foreground: 30 18% 93%;
+    --popover: 24 7% 12%;
+    --popover-foreground: 32 16% 91%;
 
-    --primary: 30 28% 82%;
-    --primary-foreground: 20 22% 12%;
+    --primary: 34 26% 84%;
+    --primary-foreground: 24 14% 10%;
 
-    --secondary: 20 13% 19%;
-    --secondary-foreground: 30 16% 88%;
+    --secondary: 24 7% 15.5%;
+    --secondary-foreground: 32 14% 88%;
 
-    --muted: 20 12% 20%;
-    --muted-foreground: 28 10% 62%;
+    --muted: 24 6% 16%;
+    --muted-foreground: 28 8% 58%;
 
-    --accent: 28 62% 56%;
-    --accent-foreground: 20 22% 10%;
+    --accent: 32 78% 60%;
+    --accent-foreground: 24 25% 9%;
 
-    --destructive: 0 65% 58%;
+    --destructive: 0 68% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 22 12% 23%;
-    --input: 22 12% 23%;
-    --ring: 28 62% 56%;
+    --border: 24 7% 18.5%;
+    --input: 24 7% 19%;
+    --ring: 32 78% 60%;
 
-    --slot-assembly: 30 28% 82%;
-    --slot-advisory: 28 62% 56%;
-    --slot-class: 20 15% 14%;
-    --slot-lunch: 20 13% 19%;
+    --slot-assembly: 24 14% 15%;
+    --slot-advisory: 28 28% 15%;
+    --slot-class: 24 7% 10.5%;
+    --slot-lunch: 24 7% 13.5%;
   }
 }
 
@@ -132,4 +133,153 @@ html {
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-page-in { animation: none; }
+}
+
+/* Semantic adaptive surfaces: light preserves classic warm ink fills; dark uses glare-free tonal elevation & overhead specular light */
+@layer components {
+  .surface-card {
+    @apply border border-border/70 bg-card shadow-sm;
+  }
+  .dark .surface-card {
+    box-shadow: inset 0 1px 0 hsl(34 28% 92% / 0.055), 0 1px 2px hsl(0 0% 0% / 0.38);
+  }
+
+  .sheet-scrim {
+    background-color: hsl(20 20% 14% / 0.3);
+  }
+  .dark .sheet-scrim {
+    background-color: hsl(24 14% 3% / 0.72);
+  }
+
+  .dark .surface-sheet {
+    border-top: 1px solid hsl(34 24% 90% / 0.1);
+    box-shadow: 0 -16px 48px hsl(0 0% 0% / 0.65);
+  }
+
+  .surface-hero-active {
+    @apply bg-accent text-accent-foreground shadow-sm;
+    --hero-fg: var(--accent-foreground);
+    --hero-accent: var(--accent-foreground);
+    --hero-bar-bg: hsl(var(--accent-foreground) / 0.15);
+    --hero-bar-fill: hsl(var(--accent-foreground) / 0.45);
+    --hero-divider: hsl(var(--accent-foreground) / 0.12);
+    --hero-badge-bg: hsl(var(--accent-foreground) / 0.15);
+  }
+  .dark .surface-hero-active {
+    background: linear-gradient(155deg, hsl(29 34% 18.5%), hsl(24 20% 11.5%));
+    color: hsl(34 22% 94%);
+    border: 1px solid hsl(32 62% 52% / 0.34);
+    box-shadow: inset 0 1px 0 hsl(34 80% 72% / 0.22), 0 12px 32px -14px hsl(28 78% 42% / 0.32);
+    --hero-fg: 34 22% 94%;
+    --hero-accent: 32 82% 64%;
+    --hero-bar-bg: hsl(34 20% 90% / 0.1);
+    --hero-bar-fill: hsl(32 82% 60%);
+    --hero-divider: hsl(34 24% 90% / 0.09);
+    --hero-badge-bg: hsl(32 78% 60% / 0.18);
+  }
+
+  .surface-hero-idle {
+    @apply bg-primary text-primary-foreground shadow-sm;
+    --hero-fg: var(--primary-foreground);
+    --hero-accent: var(--primary-foreground);
+    --hero-bar-bg: hsl(var(--primary-foreground) / 0.15);
+    --hero-bar-fill: hsl(var(--primary-foreground) / 0.45);
+    --hero-divider: hsl(var(--primary-foreground) / 0.12);
+    --hero-badge-bg: hsl(var(--primary-foreground) / 0.15);
+  }
+  .dark .surface-hero-idle {
+    background: linear-gradient(155deg, hsl(24 9% 16%), hsl(24 8% 11.5%));
+    color: hsl(32 18% 92%);
+    border: 1px solid hsl(28 10% 24%);
+    box-shadow: inset 0 1px 0 hsl(34 28% 92% / 0.08), 0 8px 24px -12px hsl(0 0% 0% / 0.5);
+    --hero-fg: 32 18% 92%;
+    --hero-accent: 34 26% 84%;
+    --hero-bar-bg: hsl(34 20% 90% / 0.1);
+    --hero-bar-fill: hsl(34 26% 78%);
+    --hero-divider: hsl(34 24% 90% / 0.08);
+    --hero-badge-bg: hsl(34 20% 90% / 0.1);
+  }
+
+  .surface-cta {
+    @apply bg-primary text-primary-foreground shadow-sm;
+  }
+  .dark .surface-cta {
+    background: linear-gradient(145deg, hsl(26 16% 16%), hsl(24 10% 11.5%));
+    color: hsl(32 18% 93%);
+    border: 1px solid hsl(28 16% 24%);
+    box-shadow: inset 0 1px 0 hsl(34 32% 90% / 0.09), 0 6px 20px -10px hsl(0 0% 0% / 0.45);
+  }
+
+  .surface-cta-icon {
+    @apply bg-primary-foreground/15 text-primary-foreground;
+  }
+  .dark .surface-cta-icon {
+    background-color: hsl(32 78% 60% / 0.14);
+    color: hsl(var(--accent));
+  }
+
+  .surface-slot-assembly {
+    @apply bg-primary text-primary-foreground shadow-sm;
+  }
+  .dark .surface-slot-assembly {
+    background-color: hsl(24 14% 14.5%);
+    color: hsl(32 18% 92%);
+    border: 1px solid hsl(28 14% 24%);
+    box-shadow: inset 0 1px 0 hsl(34 24% 90% / 0.07);
+  }
+
+  .surface-slot-advisory {
+    @apply bg-accent text-accent-foreground shadow-sm;
+  }
+  .dark .surface-slot-advisory {
+    background-color: hsl(28 28% 14%);
+    color: hsl(34 22% 93%);
+    border: 1px solid hsl(30 48% 36% / 0.42);
+    box-shadow: inset 0 1px 0 hsl(34 70% 70% / 0.12);
+  }
+
+  .dark .surface-active-card {
+    background: linear-gradient(155deg, hsl(28 24% 14.5%), hsl(24 14% 11.5%));
+    border-color: hsl(32 78% 60% / 0.45);
+  }
+
+  .surface-pill-today {
+    @apply bg-accent text-accent-foreground shadow-lg shadow-accent/25;
+  }
+  .dark .surface-pill-today {
+    background: linear-gradient(160deg, hsl(29 36% 20%), hsl(26 26% 14%));
+    color: hsl(34 26% 95%);
+    border: 1px solid hsl(32 78% 58% / 0.55);
+    box-shadow: inset 0 1px 0 hsl(34 85% 75% / 0.22), 0 6px 18px -6px hsl(28 75% 45% / 0.35);
+  }
+
+  .surface-pill-selected {
+    @apply bg-primary text-primary-foreground shadow-sm;
+  }
+  .dark .surface-pill-selected {
+    background-color: hsl(24 9% 21%);
+    color: hsl(34 20% 94%);
+    border: 1px solid hsl(28 10% 30%);
+    box-shadow: inset 0 1px 0 hsl(34 26% 92% / 0.12);
+  }
+
+  .surface-block-badge {
+    @apply bg-primary text-primary-foreground;
+  }
+  .dark .surface-block-badge {
+    background-color: hsl(24 9% 18%);
+    color: hsl(34 24% 88%);
+    border: 1px solid hsl(28 10% 27%);
+    box-shadow: inset 0 1px 0 hsl(34 24% 92% / 0.08);
+  }
+
+  .surface-segment-active {
+    @apply bg-card text-foreground shadow-sm;
+  }
+  .dark .surface-segment-active {
+    background-color: hsl(24 9% 21%);
+    color: hsl(34 20% 94%);
+    border: 1px solid hsl(28 10% 29%);
+    box-shadow: inset 0 1px 0 hsl(34 26% 92% / 0.12);
+  }
 }

@@ -39,7 +39,7 @@ type MenuMap = Record<string, string[]>;
 function MenuItemRow({ item }: { item: string }) {
   const Icon = getLunchIcon(item);
   return (
-    <li className="flex items-center gap-3.5 rounded-xl bg-card border border-border/70 px-4 py-3 shadow-sm transition-transform active:scale-[0.98]">
+    <li className="surface-card flex items-center gap-3.5 rounded-xl px-4 py-3 transition-transform active:scale-[0.98]">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10">
         <Icon aria-hidden="true" className="h-4 w-4 text-accent" />
       </span>
@@ -294,14 +294,14 @@ export function LunchMenu({ initialDate, classType = "underclassman", blockLunch
                   aria-label={d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
                   aria-pressed={selected}
                   className={`flex flex-col items-center rounded-xl py-2 transition-all active:scale-[0.96] ${
-                    selected ? "bg-primary text-primary-foreground shadow-sm" : "bg-card border border-border/60"
+                    selected ? (isNow ? "surface-pill-today" : "surface-pill-selected") : "surface-card"
                   } ${off && !selected ? "opacity-40" : ""}`}
                 >
                   <span className={`text-[10px] font-semibold uppercase tracking-wider ${selected ? "opacity-70" : "text-muted-foreground"}`}>
                     {d.toLocaleDateString("en-US", { weekday: "short" })}
                   </span>
                   <span className={`text-base font-semibold leading-tight ${isNow && !selected ? "text-accent" : ""}`}>{d.getDate()}</span>
-                  <span className={`mt-0.5 h-1 w-1 rounded-full ${has ? (selected ? "bg-primary-foreground" : "bg-accent") : "bg-transparent"}`} />
+                  <span className={`mt-0.5 h-1 w-1 rounded-full ${has ? (selected ? "bg-current opacity-85" : "bg-accent") : "bg-transparent"}`} />
                 </button>
               );
             })}
@@ -391,12 +391,12 @@ export function LunchMenu({ initialDate, classType = "underclassman", blockLunch
         </div>
 
         <a href={DINING_URL} target="_blank" rel="noopener noreferrer"
-          className="mt-3 flex w-full items-center justify-between rounded-xl bg-primary px-5 py-4 text-primary-foreground shadow-sm transition-transform active:scale-[0.98]">
+          className="surface-cta mt-3 flex w-full items-center justify-between rounded-xl px-5 py-4 transition-transform active:scale-[0.98]">
           <div className="flex items-center gap-3.5">
-            <CalendarDays aria-hidden="true" className="h-5 w-5" />
+            <CalendarDays aria-hidden="true" className="h-5 w-5 dark:text-accent" />
             <div>
               <p className="text-sm font-semibold tracking-tight">Full Dining Calendar</p>
-              <p className="mt-0.5 text-xs opacity-60">Opens in browser</p>
+              <p className="mt-0.5 text-xs opacity-65">Opens in browser</p>
             </div>
           </div>
           <ExternalLink className="h-4 w-4 opacity-60" />

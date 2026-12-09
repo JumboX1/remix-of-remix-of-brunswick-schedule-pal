@@ -52,14 +52,14 @@ export function EditScheduleSheet({
   return (
     <div className="fixed inset-0 z-50 flex flex-col">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm" onClick={onClose} />
+      <div className="sheet-scrim absolute inset-0 backdrop-blur-sm" onClick={onClose} />
 
       {/* Sheet */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-schedule-title"
-        className="relative mx-auto mt-auto flex max-h-[88dvh] w-full max-w-lg flex-col overscroll-contain rounded-t-3xl bg-card shadow-2xl safe-bottom animate-in slide-in-from-bottom duration-300"
+        className="surface-sheet relative mx-auto mt-auto flex max-h-[88dvh] w-full max-w-lg flex-col overscroll-contain rounded-t-3xl bg-card shadow-2xl safe-bottom animate-in slide-in-from-bottom duration-300"
       >
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">
@@ -87,7 +87,7 @@ export function EditScheduleSheet({
             <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Grade &amp; Default Lunch
             </label>
-            <div className="flex rounded-2xl bg-secondary p-1">
+            <div className="flex rounded-2xl bg-secondary p-1 dark:border dark:border-border/60 dark:bg-background/70">
               {(["underclassman", "upperclassman"] as ClassType[]).map((type) => (
                 <button
                   type="button"
@@ -95,7 +95,7 @@ export function EditScheduleSheet({
                   onClick={() => onSetClassType(type)}
                   className={`flex-1 rounded-xl px-3 py-2 text-center transition-all ${
                     data.classType === type
-                      ? "bg-card text-foreground shadow-sm"
+                      ? "surface-segment-active"
                       : "text-muted-foreground"
                   }`}
                 >
@@ -121,7 +121,7 @@ export function EditScheduleSheet({
             <div className="space-y-2">
               {BLOCKS.map((block) => (
                 <div key={block} className="flex items-center gap-2">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
+                  <div className="surface-block-badge flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold">
                     {block}
                   </div>
                   <input
@@ -208,14 +208,14 @@ export function EditScheduleSheet({
                     const blockName = data.blockNames[block];
                     return (
                       <div key={block} className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+                        <div className="surface-block-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold">
                           {block}
                         </div>
                         <div className="flex-1 min-w-0">
                           {blockName && (
                             <p className="mb-1 truncate text-xs text-muted-foreground">{blockName}</p>
                           )}
-                          <div className="flex rounded-xl bg-secondary p-0.5">
+                          <div className="flex rounded-xl bg-secondary p-0.5 dark:border dark:border-border/60 dark:bg-background/70">
                             {(["default", "underclassman", "upperclassman"] as LunchOverride[]).map((opt) => (
                               <button
                                 type="button"
@@ -223,7 +223,7 @@ export function EditScheduleSheet({
                                 onClick={() => onSetBlockLunchOverride(block, opt)}
                                 className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-all ${
                                   override === opt
-                                    ? "bg-card text-foreground shadow-sm"
+                                    ? "surface-segment-active"
                                     : "text-muted-foreground"
                                 }`}
                               >

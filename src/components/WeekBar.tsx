@@ -46,11 +46,11 @@ export function WeekBar({ selectedDate, onSelectDate }: WeekBarProps) {
             className={`
               relative flex flex-1 flex-col items-center rounded-2xl py-2.5 transition-all active:scale-[0.96]
               ${isSelected && isToday
-                ? "bg-accent text-accent-foreground shadow-lg shadow-accent/25"
+                ? "surface-pill-today"
                 : isSelected
                   ? noSchool
                     ? "bg-muted text-foreground ring-2 ring-border"
-                    : "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
+                    : "surface-pill-selected shadow-lg shadow-primary/15"
                   : isToday
                     ? "bg-accent/12 ring-2 ring-accent"
                     : "hover:bg-secondary active:bg-secondary"
@@ -60,7 +60,7 @@ export function WeekBar({ selectedDate, onSelectDate }: WeekBarProps) {
             {/* Today label replaces day name */}
             <span className={`text-[11px] font-semibold tracking-wide ${
               isSelected && isToday
-                ? "text-accent-foreground/80"
+                ? "opacity-80 dark:text-accent dark:opacity-100"
                 : isSelected
                   ? "opacity-80"
                   : isToday

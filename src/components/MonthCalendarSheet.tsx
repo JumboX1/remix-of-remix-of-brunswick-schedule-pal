@@ -69,14 +69,14 @@ export function MonthCalendarSheet({ open, onClose, selectedDate, onSelectDate }
   return (
     <div className="fixed inset-0 z-50 flex flex-col">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm" onClick={onClose} />
+      <div className="sheet-scrim absolute inset-0 backdrop-blur-sm" onClick={onClose} />
 
       {/* Sheet */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="month-calendar-title"
-        className="relative mx-auto mt-auto flex max-h-[82dvh] w-full max-w-lg flex-col overscroll-contain rounded-t-3xl bg-card shadow-2xl safe-bottom animate-in slide-in-from-bottom duration-300"
+        className="surface-sheet relative mx-auto mt-auto flex max-h-[82dvh] w-full max-w-lg flex-col overscroll-contain rounded-t-3xl bg-card shadow-2xl safe-bottom animate-in slide-in-from-bottom duration-300"
       >
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">
@@ -164,7 +164,7 @@ export function MonthCalendarSheet({ open, onClose, selectedDate, onSelectDate }
                   aria-pressed={isSelected}
                   className={`relative flex min-h-[52px] flex-col items-center justify-start rounded-xl py-1.5 transition-all active:scale-[0.96] ${
                     isSelected
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? isToday ? "surface-pill-today" : "surface-pill-selected"
                       : isToday
                         ? "bg-accent/12 ring-1 ring-accent"
                         : "active:bg-secondary"

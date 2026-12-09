@@ -84,7 +84,7 @@ function Group({ title, items }: { title: string; items: LinkItem[] }) {
       <h2 className="mb-2 px-1 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
         {title}
       </h2>
-      <div className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
+      <div className="surface-card overflow-hidden rounded-xl">
         {items.map((item, i) => (
           <Row key={item.href} item={item} last={i === items.length - 1} />
         ))}
@@ -123,16 +123,16 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
           <button
             type="button"
             onClick={onOpenEditSchedule}
-            className="mt-4 flex w-full items-center gap-3.5 rounded-xl bg-primary p-4 text-left text-primary-foreground shadow-sm transition-transform active:scale-[0.98]"
+            className="surface-cta mt-4 flex w-full items-center gap-3.5 rounded-xl p-4 text-left transition-transform active:scale-[0.98]"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/15">
+            <span className="surface-cta-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-lg">
               <BookOpen className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold">Edit Schedule</span>
-              <span className="block text-xs text-primary-foreground/70">Class names, grade & lunch timing</span>
+              <span className="block text-xs opacity-70">Class names, grade & lunch timing</span>
             </span>
-            <ChevronRight className="h-5 w-5 shrink-0 text-primary-foreground/60" />
+            <ChevronRight className="h-5 w-5 shrink-0 opacity-60" />
           </button>
         )}
 
@@ -141,7 +141,7 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
             <h2 className="mb-2 px-1 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Appearance
             </h2>
-            <div className="grid grid-cols-3 gap-1 rounded-xl border border-border/70 bg-card p-1 shadow-sm">
+            <div className="surface-card grid grid-cols-3 gap-1 rounded-xl p-1">
               {THEME_OPTIONS.map(({ value, label, Icon }) => {
                 const active = theme === value;
                 return (
@@ -152,7 +152,7 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
                     aria-pressed={active}
                     className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all active:scale-[0.97] ${
                       active
-                        ? "bg-primary text-primary-foreground shadow-sm"
+                        ? "surface-pill-selected"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -170,7 +170,7 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
             <h2 className="mb-2 px-1 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Upcoming Dates
             </h2>
-            <div className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
+            <div className="surface-card overflow-hidden rounded-xl">
               {upcomingEvents.map((evt, i) => {
                 const sameDay = evt.startDate.getTime() === evt.endDate.getTime();
                 const dateLabel = sameDay

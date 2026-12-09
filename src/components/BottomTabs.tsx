@@ -15,7 +15,7 @@ const TABS: { id: AppTab; label: string; Icon: typeof CalendarDays }[] = [
 
 export function BottomTabs({ active, onChange }: BottomTabsProps) {
   return (
-    <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card/90 backdrop-blur-xl safe-bottom">
+    <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card/90 backdrop-blur-2xl dark:bg-background/85 safe-bottom">
       <div className="mx-auto flex max-w-lg px-3">
         {TABS.map(({ id, label, Icon }) => {
           const isActive = active === id;
@@ -29,12 +29,12 @@ export function BottomTabs({ active, onChange }: BottomTabsProps) {
               }}
               aria-current={isActive ? "page" : undefined}
               className={`group flex flex-1 flex-col items-center gap-1 pb-1.5 pt-2 transition-colors active:scale-[0.96] ${
-                isActive ? "text-primary" : "text-muted-foreground"
+                isActive ? "text-primary dark:text-accent" : "text-muted-foreground"
               }`}
             >
               <span
                 className={`flex h-7 w-14 items-center justify-center rounded-full transition-all duration-300 ${
-                  isActive ? "bg-primary/10" : "bg-transparent"
+                  isActive ? "bg-primary/10 dark:bg-accent/15" : "bg-transparent"
                 }`}
               >
                 <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.3 : 1.8} />

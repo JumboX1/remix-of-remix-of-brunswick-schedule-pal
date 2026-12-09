@@ -20,7 +20,7 @@ function applyTheme(pref: ThemePreference) {
   const isDark = pref === "dark" || (pref === "system" && prefersDark);
   root.classList.toggle("dark", isDark);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", isDark ? "#1E1916" : "#3D2B1F");
+  if (meta) meta.setAttribute("content", isDark ? "#12100E" : "#3D2B1F");
 }
 
 export function useTheme() {

@@ -98,13 +98,13 @@ export function DayScheduleView({
         ].filter(Boolean);
         const cardClass = `relative flex w-full items-stretch overflow-hidden rounded-xl text-left transition-all duration-300 active:scale-[0.98] ${
           slot.type === "assembly"
-            ? "bg-primary text-primary-foreground shadow-sm"
+            ? "surface-slot-assembly"
             : slot.type === "advisory"
-            ? "bg-accent text-accent-foreground shadow-sm"
+            ? "surface-slot-advisory"
             : isLunch
             ? "border border-dashed border-border bg-secondary/70"
-            : "border border-border/70 bg-card shadow-sm"
-        } ${isActive ? "ring-2 ring-accent ring-offset-2 ring-offset-background" : ""} ${
+            : "surface-card"
+        } ${isActive ? "surface-active-card ring-2 ring-accent ring-offset-2 ring-offset-background" : ""} ${
           isPast && !isActive ? "opacity-40" : ""
         }`;
 

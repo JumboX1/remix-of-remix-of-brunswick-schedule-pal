@@ -21,7 +21,7 @@ export function OnboardingScreen({ onSelect }: OnboardingScreenProps) {
           <button
             type="button"
             onClick={() => onSelect("underclassman")}
-            className="flex w-full flex-col items-center rounded-xl border border-border/80 bg-card px-6 py-5 shadow-sm transition-all active:scale-[0.98] active:bg-secondary"
+            className="surface-card flex w-full flex-col items-center rounded-xl px-6 py-5 transition-all active:scale-[0.98] active:bg-secondary"
           >
             <BookOpen aria-hidden="true" className="mb-2 h-6 w-6 text-accent" />
             <span className="text-base font-semibold">Underclassman</span>
@@ -31,7 +31,7 @@ export function OnboardingScreen({ onSelect }: OnboardingScreenProps) {
           <button
             type="button"
             onClick={() => onSelect("upperclassman")}
-            className="flex w-full flex-col items-center rounded-xl border border-border/80 bg-card px-6 py-5 shadow-sm transition-all active:scale-[0.98] active:bg-secondary"
+            className="surface-card flex w-full flex-col items-center rounded-xl px-6 py-5 transition-all active:scale-[0.98] active:bg-secondary"
           >
             <GraduationCap aria-hidden="true" className="mb-2 h-6 w-6 text-accent" />
             <span className="text-base font-semibold">Upperclassman</span>

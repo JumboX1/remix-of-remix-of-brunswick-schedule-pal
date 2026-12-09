@@ -169,28 +169,22 @@ export function WhatsNextTicker({ slots, blockNames, blockRooms, selectedDate, o
   }
 
   const isActive = tickerInfo.status === "active";
-  const bgClass = isActive ? "bg-accent" : "bg-primary";
-  const fgClass = isActive ? "text-accent-foreground" : "text-primary-foreground";
-  const fgMuted = isActive ? "text-accent-foreground/60" : "text-primary-foreground/60";
-  const fgSub = isActive ? "text-accent-foreground/70" : "text-primary-foreground/70";
-  const fgDim = isActive ? "text-accent-foreground/50" : "text-primary-foreground/50";
-  const barBg = isActive ? "bg-accent-foreground/15" : "bg-primary-foreground/15";
-  const barFill = isActive ? "bg-accent-foreground/40" : "bg-primary-foreground/40";
+  const heroSurface = isActive ? "surface-hero-active" : "surface-hero-idle";
 
   return (
     <div className="mx-4 mb-3">
-      <div className={`rounded-xl ${bgClass} px-4 pt-4 pb-3 shadow-sm`}>
+      <div className={`rounded-xl ${heroSurface} px-4 pt-4 pb-3`}>
         {/* Current block row */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <p className={`text-[11px] font-medium uppercase tracking-wider ${fgMuted}`}>
+            <p className="text-[11px] font-medium uppercase tracking-wider opacity-65">
               {isActive ? "Now" : "Up Next"} · {tickerInfo.timeRange}
             </p>
-            <p className={`mt-0.5 truncate text-lg font-semibold ${fgClass}`}>
+            <p className="mt-0.5 truncate text-lg font-semibold">
               {tickerInfo.currentBlock ? `${tickerInfo.currentBlock} Block` : tickerInfo.currentLabel}
             </p>
             {((tickerInfo.currentBlock && tickerInfo.currentLabel !== `Block ${tickerInfo.currentBlock}`) || tickerInfo.currentRoom) && (
-              <p className={`truncate text-xs ${fgSub}`}>
+              <p className="truncate text-xs opacity-75">
                 {[
                   tickerInfo.currentBlock && tickerInfo.currentLabel !== `Block ${tickerInfo.currentBlock}` ? tickerInfo.currentLabel : "",
                   tickerInfo.currentRoom ?? "",
@@ -199,50 +193,51 @@ export function WhatsNextTicker({ slots, blockNames, blockRooms, selectedDate, o
             )}
           </div>
           <div className="shrink-0 text-right">
-            <p className={`text-2xl font-bold tabular-nums ${fgClass}`}>
+            <p className="text-2xl font-bold tabular-nums" style={{ color: "hsl(var(--hero-accent))" }}>
               {tickerInfo.countdown}
             </p>
-            <p className={`text-[11px] ${fgDim}`}>
+            <p className="text-[11px] opacity-60">
               {tickerInfo.countdownSuffix}
             </p>
           </div>
         </div>
 
         {/* Progress bar */}
-        <div className={`mt-3 h-1.5 w-full rounded-full ${barBg} overflow-hidden`}>
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: "var(--hero-bar-bg)" }}>
           <div
             role="progressbar"
             aria-label={`${tickerInfo.currentLabel} progress`}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(tickerInfo.progress * 100)}
-            className={`h-full rounded-full ${barFill} transition-all duration-1000 ease-linear`}
-            style={{ width: `${tickerInfo.progress * 100}%` }}
+            className="h-full rounded-full transition-all duration-1000 ease-linear"
+            style={{ width: `${tickerInfo.progress * 100}%`, backgroundColor: "var(--hero-bar-fill)" }}
           />
         </div>
 
         {/* Up Next divider + row */}
         {tickerInfo.nextLabel && (
           <>
-            <div className={`mt-3 border-t ${isActive ? "border-accent-foreground/10" : "border-primary-foreground/10"}`} />
+            <div className="mt-3 border-t" style={{ borderColor: "var(--hero-divider)" }} />
             <div className="mt-2.5 flex items-center justify-between pb-0.5">
               <div className="flex items-center gap-2">
-                <span className={`text-[10px] font-medium uppercase tracking-wider ${fgMuted}`}>
+                <span className="text-[10px] font-medium uppercase tracking-wider opacity-60">
                   Next
                 </span>
                 {tickerInfo.nextBlock && (
-                  <span className={`flex h-5 w-5 items-center justify-center rounded text-[9px] font-bold ${
-                    isActive ? "bg-accent-foreground/15 text-accent-foreground/80" : "bg-primary-foreground/15 text-primary-foreground/80"
-                  }`}>
+                  <span
+                    className="flex h-5 w-5 items-center justify-center rounded text-[9px] font-bold opacity-90"
+                    style={{ backgroundColor: "var(--hero-badge-bg)" }}
+                  >
                     {tickerInfo.nextBlock}
                   </span>
                 )}
-                <span className={`text-sm font-medium ${fgSub}`}>
+                <span className="text-sm font-medium opacity-80">
                   {tickerInfo.nextLabel}
                 </span>
               </div>
               {tickerInfo.nextTime && (
-                <span className={`text-xs tabular-nums ${fgDim}`}>
+                <span className="text-xs tabular-nums opacity-60">
                   {tickerInfo.nextTime}
                 </span>
               )}
