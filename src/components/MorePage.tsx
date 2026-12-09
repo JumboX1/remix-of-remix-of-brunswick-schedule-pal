@@ -212,7 +212,7 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
         <Group title="Apps" items={APP_LINKS} />
 
         <p className="mt-4 px-1 text-[11px] leading-relaxed text-muted-foreground">
-          Everything you enter stays on this device. No account, no names.
+          Everything you enter stays on this device. No account creation.
         </p>
 
         <footer className="mt-10 flex flex-col items-center text-center">
