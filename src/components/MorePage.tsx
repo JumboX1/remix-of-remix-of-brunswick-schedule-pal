@@ -216,22 +216,22 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
         </p>
 
         <footer className="mt-10 flex flex-col items-center text-center">
-          <div className="flex w-36 items-center gap-3 opacity-55" aria-hidden="true">
+          <div className="flex w-36 items-center gap-3" aria-hidden="true">
             <span className="h-px flex-1 bg-border" />
-            <span className="h-1 w-1 rounded-full bg-border" />
+            <span className="h-1 w-1 rounded-full bg-muted-foreground/45" />
             <span className="h-px flex-1 bg-border" />
           </div>
-          <p className="mt-3 text-[8.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground/50">
+          <p className="mt-3 text-[8.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
             Built &amp; maintained by
           </p>
-          <p className="mt-1.5 font-serif text-[15px] leading-none text-foreground/65">
-            Jack Wendell <span className="text-muted-foreground/60">'27</span>
+          <p className="mt-1.5 font-serif text-[15px] leading-none text-foreground">
+            Jack Wendell <span className="text-muted-foreground">'27</span>
           </p>
           <a
             href="mailto:jwendell@brunswickschool.org"
-            className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-border/70 px-3 py-1 text-[10.5px] font-medium tracking-wide text-muted-foreground transition-colors hover:text-accent active:scale-[0.98]"
+            className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[10.5px] font-medium tracking-wide text-muted-foreground transition-colors hover:text-accent active:scale-[0.98]"
           >
-            <Mail className="h-3 w-3 opacity-50" />
+            <Mail className="h-3 w-3 opacity-70" />
             jwendell@brunswickschool.org
           </a>
         </footer>
