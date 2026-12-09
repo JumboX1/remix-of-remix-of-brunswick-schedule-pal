@@ -1,17 +1,31 @@
 import { useEffect, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { ScheduleSlot, Block, getDaySchedule, getBlocksForDate, ClassType } from "@/lib/schedule";
 import { getSchoolDayInfo, isSchoolDay } from "@/lib/schoolCalendar";
 
 interface DayScheduleViewProps {
   slots: ScheduleSlot[];
   blockNames: Record<Block, string>;
+  blockRooms?: Record<Block, string>;
   isWeekend: boolean;
   selectedDate: Date;
   classType?: ClassType;
   blockLunchOverrides?: Record<Block, string>;
+  onOpenLunch?: (date: Date) => void;
+  onSelectDate?: (date: Date) => void;
 }
 
-export function DayScheduleView({ slots, blockNames, isWeekend, selectedDate, classType = "underclassman", blockLunchOverrides }: DayScheduleViewProps) {
+export function DayScheduleView({
+  slots,
+  blockNames,
+  blockRooms,
+  isWeekend,
+  selectedDate,
+  classType = "underclassman",
+  blockLunchOverrides,
+  onOpenLunch,
+  onSelectDate,
+}: DayScheduleViewProps) {
   const schoolInfo = getSchoolDayInfo(selectedDate);
   const [now, setNow] = useState(() => new Date());
 
@@ -34,7 +48,16 @@ export function DayScheduleView({ slots, blockNames, isWeekend, selectedDate, cl
 
   // Weekend → show next week preview
   if (isWeekend) {
-    return <WeekendPreview selectedDate={selectedDate} blockNames={blockNames} classType={classType} blockLunchOverrides={blockLunchOverrides} />;
+    return (
+      <WeekendPreview
+        selectedDate={selectedDate}
+        blockNames={blockNames}
+        blockRooms={blockRooms}
+        classType={classType}
+        blockLunchOverrides={blockLunchOverrides}
+        onSelectDate={onSelectDate}
+      />
+    );
   }
 
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
@@ -56,8 +79,10 @@ export function DayScheduleView({ slots, blockNames, isWeekend, selectedDate, cl
       )}
 
       {slots.map((slot) => {
-        const className = slot.block ? blockNames[slot.block] : "";
+        const className = slot.block ? blockNames[slot.block]?.trim() : "";
+        const room = slot.block ? blockRooms?.[slot.block]?.trim() : "";
         const isClass = slot.type === "class";
+        const isLunch = slot.type === "lunch";
         const isFilled = slot.type === "assembly" || slot.type === "advisory";
         const startMin = parseTime(slot.start);
         const endMin = parseTime(slot.end);
@@ -65,22 +90,26 @@ export function DayScheduleView({ slots, blockNames, isWeekend, selectedDate, cl
         const isActive = isSameDay && currentMinutes >= startMin && currentMinutes < endMin;
         const isPast = isSameDay && currentMinutes >= endMin;
         const progress = isActive ? Math.min(1, (currentMinutes - startMin) / Math.max(1, duration)) : 0;
+        const displayTitle = className || (slot.block && isClass ? `Block ${slot.block}` : slot.label);
+        const subtitleParts = [
+          className && isClass ? `Block ${slot.block}` : "",
+          room && isClass ? room : "",
+          `${duration} min`,
+        ].filter(Boolean);
+        const cardClass = `relative flex w-full items-stretch overflow-hidden rounded-xl text-left transition-all duration-300 active:scale-[0.98] ${
+          slot.type === "assembly"
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : slot.type === "advisory"
+            ? "bg-accent text-accent-foreground shadow-sm"
+            : isLunch
+            ? "border border-dashed border-border bg-secondary/70"
+            : "border border-border/70 bg-card shadow-sm"
+        } ${isActive ? "ring-2 ring-accent ring-offset-2 ring-offset-background" : ""} ${
+          isPast && !isActive ? "opacity-40" : ""
+        }`;
 
-        return (
-          <div
-            key={`${slot.label}-${slot.start}-${slot.end}`}
-            className={`relative flex items-stretch overflow-hidden rounded-xl transition-all duration-300 active:scale-[0.98] ${
-              slot.type === "assembly"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : slot.type === "advisory"
-                ? "bg-accent text-accent-foreground shadow-sm"
-                : slot.type === "lunch"
-                ? "border border-dashed border-border bg-secondary/70"
-                : "border border-border/70 bg-card shadow-sm"
-            } ${isActive ? "ring-2 ring-accent ring-offset-2 ring-offset-background" : ""} ${
-              isPast && !isActive ? "opacity-40" : ""
-            }`}
-          >
+        const cardBody = (
+          <>
             <div className={`flex w-[4.25rem] shrink-0 flex-col items-center justify-center py-3 ${isClass ? "border-r border-border/70" : ""}`}>
               <span className={`text-xs font-semibold tabular-nums ${isFilled ? "opacity-90" : "text-foreground/80"}`}>
                 {slot.start}
@@ -99,16 +128,21 @@ export function DayScheduleView({ slots, blockNames, isWeekend, selectedDate, cl
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold leading-tight">{className || slot.label}</p>
+                <p className="truncate text-[15px] font-semibold leading-tight">{displayTitle}</p>
                 <p className={`mt-0.5 text-[11px] ${isFilled ? "opacity-70" : "text-muted-foreground"}`}>
-                  {className && isClass ? `Block ${slot.block} · ` : ""}
-                  {duration} min
+                  {subtitleParts.join(" · ")}
                 </p>
               </div>
               {isActive && (
                 <span className="flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
                   <span className="text-[10px] font-bold tracking-wider text-accent">NOW</span>
+                </span>
+              )}
+              {isLunch && onOpenLunch && !isActive && (
+                <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-muted-foreground">
+                  Menu
+                  <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </span>
               )}
             </div>
@@ -120,6 +154,26 @@ export function DayScheduleView({ slots, blockNames, isWeekend, selectedDate, cl
                 style={{ width: `${progress * 100}%` }}
               />
             )}
+          </>
+        );
+
+        if (isLunch && onOpenLunch) {
+          return (
+            <button
+              type="button"
+              key={`${slot.label}-${slot.start}-${slot.end}`}
+              onClick={() => onOpenLunch(selectedDate)}
+              aria-label={`View lunch menu for ${selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}`}
+              className={cardClass}
+            >
+              {cardBody}
+            </button>
+          );
+        }
+
+        return (
+          <div key={`${slot.label}-${slot.start}-${slot.end}`} className={cardClass}>
+            {cardBody}
           </div>
         );
       })}
@@ -132,13 +186,17 @@ const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frid
 function WeekendPreview({
   selectedDate,
   blockNames,
+  blockRooms,
   classType,
   blockLunchOverrides,
+  onSelectDate,
 }: {
   selectedDate: Date;
   blockNames: Record<Block, string>;
+  blockRooms?: Record<Block, string>;
   classType: ClassType;
   blockLunchOverrides?: Record<Block, string>;
+  onSelectDate?: (date: Date) => void;
 }) {
   // Find next Monday
   const monday = new Date(selectedDate);
@@ -182,32 +240,41 @@ function WeekendPreview({
 
         return (
           <div key={toDateKey(date)} className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-sm">
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-secondary/30">
+            <button
+              type="button"
+              onClick={() => onSelectDate?.(date)}
+              disabled={!onSelectDate}
+              className="flex w-full items-center justify-between px-4 py-2.5 border-b border-border bg-secondary/30 text-left transition-colors active:bg-secondary/60"
+            >
               <div>
                 <p className="text-sm font-semibold text-foreground">{DAY_NAMES[date.getDay()]}</p>
                 <p className="text-xs text-muted-foreground">{dateLabel}</p>
               </div>
-              <p className="text-[10px] font-medium tracking-wider text-muted-foreground/70 uppercase">
-                {blocks.join(" · ")}
-              </p>
-            </div>
+              <div className="flex items-center gap-1.5">
+                <p className="text-[10px] font-medium tracking-wider text-muted-foreground/70 uppercase">
+                  {blocks.join(" · ")}
+                </p>
+                {onSelectDate && <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground/60" />}
+              </div>
+            </button>
 
             <div className="divide-y divide-border">
-              {daySlots.map((slot, j) => {
-                const className = slot.block ? blockNames[slot.block] : "";
+              {daySlots.map((slot) => {
+                const className = slot.block ? blockNames[slot.block]?.trim() : "";
+                const room = slot.block ? blockRooms?.[slot.block]?.trim() : "";
+                const title = className || (slot.block && slot.type === "class" ? `Block ${slot.block}` : slot.label);
                 return (
                   <div key={`${slot.label}-${slot.start}-${slot.end}`} className="flex items-center gap-3 px-4 py-2">
                     <span className="w-14 shrink-0 text-[11px] tabular-nums text-muted-foreground">{slot.start}</span>
                     {slot.block && (
-                      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded text-[10px] font-bold ${
-                        slot.type === "assembly" || slot.type === "advisory"
-                          ? "bg-primary/10 text-primary"
-                          : "bg-primary/10 text-primary"
-                      }`}>
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-primary/10 text-[10px] font-bold text-primary">
                         {slot.block}
                       </span>
                     )}
-                    <span className="text-sm text-foreground">{className || slot.label}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-foreground">{title}</span>
+                    {room && slot.type === "class" && (
+                      <span className="shrink-0 text-[11px] text-muted-foreground">{room}</span>
+                    )}
                   </div>
                 );
               })}

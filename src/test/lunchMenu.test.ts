@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { categorizeLunchItem, getLunchIcon } from "@/lib/lunchMenu";
-import { Carrot, Cherry, CookingPot, Drumstick, Salad, Soup } from "lucide-react";
+import { Beef, Carrot, Cherry, CookingPot, Drumstick, Salad, Soup } from "lucide-react";
 
 describe("lunch menu classification", () => {
   it.each([
@@ -11,6 +11,7 @@ describe("lunch menu classification", () => {
     ["Baby Bok Choy", "side", Carrot],
     ["Roasted Butternut Squash", "side", Carrot],
     ["BBQ Chicken Legs", "main", Drumstick],
+    ["Herb Roasted Sirloin with Horseradish Cream Sauce", "main", Beef],
     ["Seasonal Fruit, Yogurt, Granola", "salad", Cherry],
   ])("sorts and illustrates %s", (item, category, icon) => {
     expect(categorizeLunchItem(item)).toBe(category);

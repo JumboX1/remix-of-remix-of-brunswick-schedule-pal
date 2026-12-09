@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
-  CalendarDays, ChevronLeft, ChevronRight, ExternalLink, Leaf, Loader2, RefreshCw,
+  CalendarDays, ChevronLeft, ChevronRight, Clock, ExternalLink, Leaf, Loader2, RefreshCw,
   School, ClipboardList, WifiOff,
   type LucideIcon,
 } from "lucide-react";
 import { getSchoolDayInfo, isSchoolDay, saveCalendarSnapshot } from "@/lib/schoolCalendar";
+import { Block, ClassType, getDaySchedule } from "@/lib/schedule";
 import { fetchLiveLunch, parseLunchEvents } from "@/lib/lunchData";
 import { Button } from "@/components/ui/button";
 import { categorizeLunchItem, getLunchIcon } from "@/lib/lunchMenu";
@@ -51,7 +52,7 @@ function MenuSection({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground/70">{title}</h2>
+      <h2 className="mb-2 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{title}</h2>
       <ul className="space-y-1.5">
         {items.map((item, i) => <MenuItemRow key={`${item}-${i}`} item={item} />)}
       </ul>
@@ -71,16 +72,36 @@ function EmptyState({ icon: Icon, title, body }: { icon: LucideIcon; title: stri
   );
 }
 
-export function LunchMenu() {
+interface LunchMenuProps {
+  initialDate?: Date | null;
+  classType?: ClassType;
+  blockLunchOverrides?: Record<Block, string>;
+}
+
+function clampToWeekday(d: Date): Date {
+  const copy = new Date(d);
+  copy.setHours(12, 0, 0, 0);
+  while (isWeekend(copy)) copy.setDate(copy.getDate() + 1);
+  return copy;
+}
+
+export function LunchMenu({ initialDate, classType = "underclassman", blockLunchOverrides }: LunchMenuProps = {}) {
   const [menuData, setMenuData] = useState<MenuMap>({});
   const [closedDates, setClosedDates] = useState<Set<string>>(new Set());
-  const [selectedDate, setSelectedDate] = useState<Date>(defaultDate);
+  const [selectedDate, setSelectedDate] = useState<Date>(() =>
+    initialDate ? clampToWeekday(initialDate) : defaultDate()
+  );
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(() => !navigator.onLine);
   const [savedMenu, setSavedMenu] = useState(false);
+  const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
   const requestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (initialDate) setSelectedDate(clampToWeekday(initialDate));
+  }, [initialDate]);
 
   const applyEvents = useCallback((events: Array<{ date: string; items: string[] }>) => {
     const map: MenuMap = {};
@@ -195,6 +216,31 @@ export function LunchMenu() {
 
   const weekHasAnyMenu = week.some((d) => menuData[toKey(d)]);
 
+  const lunchSlot = useMemo(() => {
+    if (!isSchoolDay(selectedDate)) return null;
+    const daySlots = getDaySchedule(selectedDate, classType, blockLunchOverrides);
+    return daySlots.find((s) => s.type === "lunch") ?? null;
+  }, [selectedDate, classType, blockLunchOverrides]);
+
+  const onTouchStart = useCallback((e: React.TouchEvent) => {
+    const t = e.touches[0];
+    setTouchStart({ x: t.clientX, y: t.clientY });
+  }, []);
+
+  const onTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      if (!touchStart) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStart.x;
+      const dy = t.clientY - touchStart.y;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        step(dx < 0 ? 1 : -1);
+      }
+      setTouchStart(null);
+    },
+    [touchStart, step]
+  );
+
   function renderEmpty() {
     const info = getSchoolDayInfo(selectedDate);
     if (closedDates.has(dateKey) || !isSchoolDay(selectedDate)) {
@@ -266,21 +312,33 @@ export function LunchMenu() {
           </button>
         </div>
 
-        <div className="mt-3 flex items-center justify-between px-1">
-          <p className="text-sm font-semibold tracking-tight">
-            {selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-            {realToday && <span className="ml-2 text-[10px] font-bold tracking-widest text-accent">TODAY</span>}
-          </p>
+        <div className="mt-3 flex items-center justify-between gap-2 px-1">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold tracking-tight">
+              {selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+              {realToday && <span className="ml-2 text-[10px] font-bold tracking-widest text-accent">TODAY</span>}
+            </p>
+            {lunchSlot && (
+              <p className="mt-0.5 flex items-center gap-1 text-[11px] tabular-nums text-muted-foreground">
+                <Clock aria-hidden="true" className="h-3 w-3" />
+                Your lunch: {lunchSlot.start} – {lunchSlot.end}
+              </p>
+            )}
+          </div>
           {!isDefault && (
             <button type="button" onClick={() => setSelectedDate(defaultDate())}
-              className="rounded-full px-2.5 py-1 text-xs font-semibold text-accent active:bg-accent/10">
+              className="shrink-0 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent transition-transform active:scale-95">
               {isWeekend(new Date()) ? "Next week" : "Today"}
             </button>
           )}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 pb-24 pt-3 no-scrollbar">
+      <div
+        className="flex-1 overflow-y-auto px-5 pb-24 pt-3 no-scrollbar"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         {(offline || savedMenu) && !loading && (
           <p role="status" className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
             {offline && <WifiOff aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />}

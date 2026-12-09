@@ -11,16 +11,19 @@ import { AlertBanner } from "@/components/AlertBanner";
 import { WhatsNextTicker } from "@/components/WhatsNextTicker";
 import { BottomTabs, AppTab } from "@/components/BottomTabs";
 import { useUserData } from "@/hooks/useUserData";
+import { useTheme } from "@/hooks/useTheme";
 import { getDaySchedule, getBlocksForDate, getRotationDayNumber, ClassType } from "@/lib/schedule";
 import { getSchoolDayInfo, subscribeCalendar } from "@/lib/schoolCalendar";
 
 export default function SchedulePage() {
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const [lunchDate, setLunchDate] = useState<Date | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [monthOpen, setMonthOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<AppTab>("schedule");
   const [calendarRevision, setCalendarRevision] = useState(0);
-  const { data, updateBlockName, setClassType, setOnboarded, setBlockLunchOverride, resetAll } = useUserData();
+  const { data, updateBlockName, updateBlockRoom, setClassType, setOnboarded, setBlockLunchOverride, resetAll } = useUserData();
+  const { theme, setTheme } = useTheme();
 
   // Device-local calendar; Lunch is the sole live school-data entry point.
   useEffect(() => subscribeCalendar(() => setCalendarRevision((revision) => revision + 1)), []);
@@ -41,6 +44,29 @@ export default function SchedulePage() {
       next.setDate(next.getDate() + delta);
       return next;
     });
+  }, []);
+
+  // Keyboard arrow navigation on desktop/iPad when no sheet is open
+  useEffect(() => {
+    if (activeTab !== "schedule" || editOpen || monthOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowLeft") navigate(-1);
+      else if (e.key === "ArrowRight") navigate(1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeTab, editOpen, monthOpen, navigate]);
+
+  const handleOpenLunch = useCallback((date: Date) => {
+    setLunchDate(new Date(date));
+    setActiveTab("lunch");
+  }, []);
+
+  const handleJumpToDate = useCallback((date: Date) => {
+    setSelectedDate(new Date(date));
+    setActiveTab("schedule");
   }, []);
 
   // Swipe left/right to move one day
@@ -106,6 +132,7 @@ export default function SchedulePage() {
 
   return (
     <div className="flex min-h-screen min-h-[100dvh] flex-col bg-background safe-top">
+      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
       <div className="h-[env(safe-area-inset-top)]" />
 
       {activeTab === "schedule" ? (
@@ -191,7 +218,9 @@ export default function SchedulePage() {
           <WhatsNextTicker
             slots={slots}
             blockNames={data.blockNames}
+            blockRooms={data.blockRooms}
             selectedDate={selectedDate}
+            onSelectDate={setSelectedDate}
           />
 
           {/* Schedule */}
@@ -203,20 +232,31 @@ export default function SchedulePage() {
             <DayScheduleView
               slots={slots}
               blockNames={data.blockNames}
+              blockRooms={data.blockRooms}
               isWeekend={isWeekend}
               selectedDate={selectedDate}
               classType={data.classType}
               blockLunchOverrides={data.blockLunchOverrides}
+              onOpenLunch={handleOpenLunch}
+              onSelectDate={setSelectedDate}
             />
           </main>
         </>
       ) : activeTab === "lunch" ? (
-        <LunchMenu />
+        <LunchMenu
+          initialDate={lunchDate}
+          classType={data.classType}
+          blockLunchOverrides={data.blockLunchOverrides}
+        />
       ) : (
         <MorePage
           onOpenEditSchedule={() => setEditOpen(true)}
+          theme={theme}
+          onSetTheme={setTheme}
+          onJumpToDate={handleJumpToDate}
         />
       )}
+      </div>
 
       <BottomTabs active={activeTab} onChange={setActiveTab} />
 
@@ -225,6 +265,7 @@ export default function SchedulePage() {
         onClose={() => setEditOpen(false)}
         data={data}
         onUpdateBlockName={updateBlockName}
+        onUpdateBlockRoom={updateBlockRoom}
         onSetClassType={setClassType}
         onSetBlockLunchOverride={setBlockLunchOverride}
         onReset={resetAll}

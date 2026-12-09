@@ -1,5 +1,11 @@
-import { ChevronRight, CalendarDays, Mail, BookOpen, Globe, UtensilsCrossed, ArrowUpRight } from "lucide-react";
+import { useMemo } from "react";
+import {
+  ChevronRight, CalendarDays, Mail, BookOpen, Globe, UtensilsCrossed, ArrowUpRight,
+  Sun, Moon, Laptop,
+} from "lucide-react";
 import wickcaresIcon from "@/assets/wickcares-icon.webp";
+import { getUpcomingCalendarEvents } from "@/lib/schoolCalendar";
+import { ThemePreference } from "@/hooks/useTheme";
 
 type LinkItem = {
   href: string;
@@ -40,6 +46,9 @@ const APP_LINKS: LinkItem[] = [
 
 interface MorePageProps {
   onOpenEditSchedule?: () => void;
+  theme?: ThemePreference;
+  onSetTheme?: (theme: ThemePreference) => void;
+  onJumpToDate?: (date: Date) => void;
 }
 
 function Row({ item, last }: { item: LinkItem; last: boolean }) {
@@ -84,7 +93,24 @@ function Group({ title, items }: { title: string; items: LinkItem[] }) {
   );
 }
 
-export function MorePage({ onOpenEditSchedule }: MorePageProps) {
+const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
+  { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
+  { value: "system", label: "Auto", Icon: Laptop },
+];
+
+function formatRelativeDays(target: Date): string {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((target.getTime() - today.getTime()) / 86_400_000);
+  if (diff <= 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  return `In ${diff} days`;
+}
+
+export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJumpToDate }: MorePageProps) {
+  const upcomingEvents = useMemo(() => getUpcomingCalendarEvents(new Date(), 4), []);
+
   return (
     <div className="flex flex-1 flex-col animate-page-in">
       <header className="px-5 pb-1 pt-4">
@@ -108,6 +134,78 @@ export function MorePage({ onOpenEditSchedule }: MorePageProps) {
             </span>
             <ChevronRight className="h-5 w-5 shrink-0 text-primary-foreground/60" />
           </button>
+        )}
+
+        {onSetTheme && (
+          <section className="mt-6">
+            <h2 className="mb-2 px-1 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              Appearance
+            </h2>
+            <div className="grid grid-cols-3 gap-1 rounded-xl border border-border/70 bg-card p-1 shadow-sm">
+              {THEME_OPTIONS.map(({ value, label, Icon }) => {
+                const active = theme === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => onSetTheme(value)}
+                    aria-pressed={active}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all active:scale-[0.97] ${
+                      active
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {upcomingEvents.length > 0 && (
+          <section className="mt-6">
+            <h2 className="mb-2 px-1 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              Upcoming Dates
+            </h2>
+            <div className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
+              {upcomingEvents.map((evt, i) => {
+                const sameDay = evt.startDate.getTime() === evt.endDate.getTime();
+                const dateLabel = sameDay
+                  ? evt.startDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                  : `${evt.startDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${evt.endDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+                return (
+                  <button
+                    type="button"
+                    key={`${evt.reason}-${evt.startDate.toISOString()}`}
+                    onClick={() => onJumpToDate?.(evt.startDate)}
+                    className="relative flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors active:bg-secondary"
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          evt.type === "early_dismissal" ? "bg-accent" : "bg-primary/40"
+                        }`}
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-foreground">{evt.reason}</span>
+                        <span className="block text-xs text-muted-foreground">{dateLabel}</span>
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">
+                      {formatRelativeDays(evt.startDate)}
+                    </span>
+                    {i < upcomingEvents.length - 1 && (
+                      <span className="absolute bottom-0 left-9 right-0 h-px bg-border/70" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         )}
 
         <Group title="School" items={SCHOOL_LINKS} />

@@ -34,6 +34,7 @@ export function WeekBar({ selectedDate, onSelectDate }: WeekBarProps) {
         const isToday = date.toDateString() === today.toDateString();
         const info = getSchoolDayInfo(date);
         const noSchool = info && info.type !== "early_dismissal";
+        const isEarlyDismissal = info?.type === "early_dismissal";
 
         return (
           <button
@@ -43,7 +44,7 @@ export function WeekBar({ selectedDate, onSelectDate }: WeekBarProps) {
             aria-pressed={isSelected}
             aria-label={`${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}${isToday ? ", today" : ""}`}
             className={`
-              relative flex flex-1 flex-col items-center rounded-2xl py-2.5 transition-all
+              relative flex flex-1 flex-col items-center rounded-2xl py-2.5 transition-all active:scale-[0.96]
               ${isSelected && isToday
                 ? "bg-accent text-accent-foreground shadow-lg shadow-accent/25"
                 : isSelected
@@ -97,6 +98,15 @@ export function WeekBar({ selectedDate, onSelectDate }: WeekBarProps) {
               </span>
             ) : (
               <span className="mt-1.5 text-[8px] leading-none opacity-0">·</span>
+            )}
+
+            {isEarlyDismissal && (
+              <span
+                aria-hidden="true"
+                className={`absolute right-2 top-2 h-1.5 w-1.5 rounded-full ${
+                  isSelected ? "bg-current opacity-80" : "bg-accent"
+                }`}
+              />
             )}
           </button>
         );

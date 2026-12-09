@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { getBlocksForDate } from "@/lib/schedule";
-import { getSchoolDayInfo } from "@/lib/schoolCalendar";
+import { getMonthCalendarEvents, getSchoolDayInfo } from "@/lib/schoolCalendar";
 
 interface MonthCalendarSheetProps {
   open: boolean;
@@ -52,6 +52,8 @@ export function MonthCalendarSheet({ open, onClose, selectedDate, onSelectDate }
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const isViewingCurrentMonth = viewYear === today.getFullYear() && viewMonth === today.getMonth();
+  const monthEvents = getMonthCalendarEvents(viewYear, viewMonth);
 
   const shiftMonth = (delta: number) => {
     const next = new Date(viewYear, viewMonth + delta, 1);
@@ -74,7 +76,7 @@ export function MonthCalendarSheet({ open, onClose, selectedDate, onSelectDate }
         role="dialog"
         aria-modal="true"
         aria-labelledby="month-calendar-title"
-        className="relative mt-auto flex max-h-[80dvh] flex-col overscroll-contain rounded-t-3xl bg-card shadow-2xl safe-bottom animate-in slide-in-from-bottom duration-300"
+        className="relative mx-auto mt-auto flex max-h-[82dvh] w-full max-w-lg flex-col overscroll-contain rounded-t-3xl bg-card shadow-2xl safe-bottom animate-in slide-in-from-bottom duration-300"
       >
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">
@@ -85,6 +87,18 @@ export function MonthCalendarSheet({ open, onClose, selectedDate, onSelectDate }
         <div className="flex items-center justify-between px-5 pb-2">
           <h2 id="month-calendar-title" className="text-lg">{monthLabel}</h2>
           <div className="flex items-center gap-1">
+            {!isViewingCurrentMonth && (
+              <button
+                type="button"
+                onClick={() => {
+                  setViewYear(today.getFullYear());
+                  setViewMonth(today.getMonth());
+                }}
+                className="mr-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent transition-transform active:scale-95"
+              >
+                Today
+              </button>
+            )}
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
@@ -131,6 +145,7 @@ export function MonthCalendarSheet({ open, onClose, selectedDate, onSelectDate }
               const isToday = date.toDateString() === today.toDateString();
               const info = getSchoolDayInfo(date);
               const noSchool = !isWeekend && info && info.type !== "early_dismissal";
+              const isEarlyDismissal = !isWeekend && info?.type === "early_dismissal";
               const blocks = isWeekend || noSchool ? [] : getBlocksForDate(date);
 
               return (
@@ -147,7 +162,7 @@ export function MonthCalendarSheet({ open, onClose, selectedDate, onSelectDate }
                     day: "numeric",
                   })}
                   aria-pressed={isSelected}
-                  className={`flex min-h-[52px] flex-col items-center justify-start rounded-xl py-1.5 transition-all active:scale-[0.96] ${
+                  className={`relative flex min-h-[52px] flex-col items-center justify-start rounded-xl py-1.5 transition-all active:scale-[0.96] ${
                     isSelected
                       ? "bg-primary text-primary-foreground shadow-sm"
                       : isToday
@@ -155,6 +170,14 @@ export function MonthCalendarSheet({ open, onClose, selectedDate, onSelectDate }
                         : "active:bg-secondary"
                   }`}
                 >
+                  {isEarlyDismissal && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${
+                        isSelected ? "bg-current opacity-80" : "bg-accent"
+                      }`}
+                    />
+                  )}
                   <span
                     className={`text-sm font-semibold leading-none ${
                       isSelected
@@ -189,6 +212,44 @@ export function MonthCalendarSheet({ open, onClose, selectedDate, onSelectDate }
               );
             })}
           </div>
+
+          {monthEvents.length > 0 && (
+            <div className="mt-4 border-t border-border/70 pt-3">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                Notable Dates
+              </p>
+              <div className="space-y-1.5">
+                {monthEvents.map((evt) => {
+                  const sameDay = evt.startDate.getTime() === evt.endDate.getTime();
+                  const dateText = sameDay
+                    ? evt.startDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                    : `${evt.startDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${evt.endDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+                  return (
+                    <button
+                      type="button"
+                      key={`${evt.reason}-${evt.startDate.toISOString()}`}
+                      onClick={() => {
+                        onSelectDate(evt.startDate);
+                        onClose();
+                      }}
+                      className="flex w-full items-center justify-between gap-3 rounded-xl bg-secondary/50 px-3 py-2 text-left transition-colors active:bg-secondary"
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                            evt.type === "early_dismissal" ? "bg-accent" : "bg-muted-foreground/50"
+                          }`}
+                        />
+                        <span className="truncate text-xs font-medium text-foreground">{evt.reason}</span>
+                      </span>
+                      <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{dateText}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

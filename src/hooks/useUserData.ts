@@ -6,6 +6,7 @@ export type LunchOverride = ClassType | "default";
 export interface UserScheduleData {
   classType: ClassType;
   blockNames: Record<Block, string>;
+  blockRooms: Record<Block, string>;
   blockColors: Record<Block, string>;
   blockLunchOverrides: Record<Block, LunchOverride>;
   onboarded: boolean;
@@ -27,6 +28,7 @@ function getDefaults(): UserScheduleData {
   return {
     classType: "underclassman",
     blockNames: Object.fromEntries(BLOCKS.map((b) => [b, ""])) as Record<Block, string>,
+    blockRooms: Object.fromEntries(BLOCKS.map((b) => [b, ""])) as Record<Block, string>,
     blockColors: { ...BLOCK_COLOR_DEFAULTS },
     blockLunchOverrides: Object.fromEntries(BLOCKS.map((b) => [b, "default"])) as Record<Block, LunchOverride>,
     onboarded: false,
@@ -39,6 +41,7 @@ function restoreData(value: unknown): UserScheduleData {
   const stored = value as Partial<UserScheduleData>;
   const classType = stored.classType === "upperclassman" ? "upperclassman" : "underclassman";
   const blockNames = stored.blockNames && typeof stored.blockNames === "object" ? stored.blockNames : {};
+  const blockRooms = stored.blockRooms && typeof stored.blockRooms === "object" ? stored.blockRooms : {};
   const blockLunchOverrides = stored.blockLunchOverrides && typeof stored.blockLunchOverrides === "object"
     ? stored.blockLunchOverrides
     : {};
@@ -50,6 +53,10 @@ function restoreData(value: unknown): UserScheduleData {
     blockNames: Object.fromEntries(BLOCKS.map((block) => [
       block,
       typeof blockNames[block] === "string" ? blockNames[block] : "",
+    ])) as Record<Block, string>,
+    blockRooms: Object.fromEntries(BLOCKS.map((block) => [
+      block,
+      typeof blockRooms[block] === "string" ? blockRooms[block] : "",
     ])) as Record<Block, string>,
     blockLunchOverrides: Object.fromEntries(BLOCKS.map((block) => {
       const override = blockLunchOverrides[block];
@@ -86,6 +93,13 @@ export function useUserData() {
     }));
   }, []);
 
+  const updateBlockRoom = useCallback((block: Block, room: string) => {
+    setData((prev) => ({
+      ...prev,
+      blockRooms: { ...prev.blockRooms, [block]: room },
+    }));
+  }, []);
+
   const setClassType = useCallback((classType: ClassType) => {
     setData((prev) => ({ ...prev, classType }));
   }, []);
@@ -109,6 +123,7 @@ export function useUserData() {
   return {
     data,
     updateBlockName,
+    updateBlockRoom,
     setClassType,
     
     setOnboarded,

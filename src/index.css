@@ -43,6 +43,41 @@
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
+
+  .dark {
+    --background: 20 16% 10%;
+    --foreground: 30 18% 93%;
+
+    --card: 20 15% 14%;
+    --card-foreground: 30 18% 93%;
+
+    --popover: 20 15% 14%;
+    --popover-foreground: 30 18% 93%;
+
+    --primary: 30 28% 82%;
+    --primary-foreground: 20 22% 12%;
+
+    --secondary: 20 13% 19%;
+    --secondary-foreground: 30 16% 88%;
+
+    --muted: 20 12% 20%;
+    --muted-foreground: 28 10% 62%;
+
+    --accent: 28 62% 56%;
+    --accent-foreground: 20 22% 10%;
+
+    --destructive: 0 65% 58%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 22 12% 23%;
+    --input: 22 12% 23%;
+    --ring: 28 62% 56%;
+
+    --slot-assembly: 30 28% 82%;
+    --slot-advisory: 28 62% 56%;
+    --slot-class: 20 15% 14%;
+    --slot-lunch: 20 13% 19%;
+  }
 }
 
 @layer base {

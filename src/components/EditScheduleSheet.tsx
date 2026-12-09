@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, RotateCcw } from "lucide-react";
+import { X, RotateCcw, ChevronDown } from "lucide-react";
 import { BLOCKS, Block, ClassType } from "@/lib/schedule";
 import { UserScheduleData, LunchOverride } from "@/hooks/useUserData";
 
@@ -8,6 +8,7 @@ interface EditScheduleSheetProps {
   onClose: () => void;
   data: UserScheduleData;
   onUpdateBlockName: (block: Block, name: string) => void;
+  onUpdateBlockRoom: (block: Block, room: string) => void;
   onSetClassType: (type: ClassType) => void;
   onSetBlockLunchOverride: (block: Block, override: LunchOverride) => void;
   onReset: () => void;
@@ -18,11 +19,13 @@ export function EditScheduleSheet({
   onClose,
   data,
   onUpdateBlockName,
+  onUpdateBlockRoom,
   onSetClassType,
   onSetBlockLunchOverride,
   onReset,
 }: EditScheduleSheetProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [overridesOpen, setOverridesOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -42,6 +45,10 @@ export function EditScheduleSheet({
 
   if (!open) return null;
 
+  const customOverrideCount = BLOCKS.filter(
+    (b) => (data.blockLunchOverrides?.[b] ?? "default") !== "default"
+  ).length;
+
   return (
     <div className="fixed inset-0 z-50 flex flex-col">
       {/* Backdrop */}
@@ -52,7 +59,7 @@ export function EditScheduleSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-schedule-title"
-        className="relative mt-auto flex max-h-[88dvh] flex-col overscroll-contain rounded-t-3xl bg-card shadow-2xl safe-bottom animate-in slide-in-from-bottom duration-300"
+        className="relative mx-auto mt-auto flex max-h-[88dvh] w-full max-w-lg flex-col overscroll-contain rounded-t-3xl bg-card shadow-2xl safe-bottom animate-in slide-in-from-bottom duration-300"
       >
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">
@@ -78,7 +85,7 @@ export function EditScheduleSheet({
           {/* Class Type Toggle */}
           <div className="mb-5">
             <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Default Lunch Schedule
+              Grade &amp; Default Lunch
             </label>
             <div className="flex rounded-2xl bg-secondary p-1">
               {(["underclassman", "upperclassman"] as ClassType[]).map((type) => (
@@ -86,13 +93,18 @@ export function EditScheduleSheet({
                   type="button"
                   key={type}
                   onClick={() => onSetClassType(type)}
-                  className={`flex-1 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                  className={`flex-1 rounded-xl px-3 py-2 text-center transition-all ${
                     data.classType === type
                       ? "bg-card text-foreground shadow-sm"
                       : "text-muted-foreground"
                   }`}
                 >
-                  {type === "underclassman" ? "Underclassman" : "Upperclassman"}
+                  <span className="block text-sm font-semibold">
+                    {type === "underclassman" ? "Underclassman" : "Upperclassman"}
+                  </span>
+                  <span className="block text-[10px] opacity-70">
+                    {type === "underclassman" ? "Grades 9–10 · 1st lunch" : "Grades 11–12 · 2nd lunch"}
+                  </span>
                 </button>
               ))}
             </div>
@@ -104,11 +116,11 @@ export function EditScheduleSheet({
               Your Classes
             </label>
             <p className="mb-3 text-xs text-muted-foreground/70">
-              Tap a block to add your class name
+              Add your class name and optional room number
             </p>
             <div className="space-y-2">
               {BLOCKS.map((block) => (
-                <div key={block} className="flex items-center gap-2.5">
+                <div key={block} className="flex items-center gap-2">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
                     {block}
                   </div>
@@ -131,7 +143,30 @@ export function EditScheduleSheet({
                       if (e.key === "Enter") e.currentTarget.blur();
                     }}
                     placeholder={`Block ${block}`}
+                    aria-label={`Block ${block} class name`}
                     className="w-full min-w-0 flex-1 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-accent"
+                  />
+                  <input
+                    type="text"
+                    value={data.blockRooms?.[block] ?? ""}
+                    onChange={(e) => onUpdateBlockRoom(block, e.target.value)}
+                    onFocus={(e) => {
+                      const el = e.currentTarget;
+                      window.setTimeout(
+                        () => el.scrollIntoView({ block: "center", behavior: "smooth" }),
+                        300
+                      );
+                    }}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="done"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") e.currentTarget.blur();
+                    }}
+                    placeholder="Room"
+                    aria-label={`Block ${block} room`}
+                    className="w-[5.25rem] shrink-0 rounded-xl border border-border bg-background px-2.5 py-2.5 text-base outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-accent"
                   />
                 </div>
               ))}
@@ -139,51 +174,74 @@ export function EditScheduleSheet({
           </div>
 
           {/* Per-Block Lunch Overrides */}
-          <div className="mb-5">
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Lunch Timing by Block
-            </label>
-            <p className="mb-3 text-xs text-muted-foreground/70">
-              Override lunch timing for specific blocks (when that block falls before lunch)
-            </p>
-            <div className="space-y-2">
-              {BLOCKS.map((block) => {
-                const override = data.blockLunchOverrides?.[block] ?? "default";
-                const blockName = data.blockNames[block];
-                return (
-                  <div key={block} className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
-                      {block}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      {blockName && (
-                        <p className="text-xs text-muted-foreground mb-1 truncate">{blockName}</p>
-                      )}
-                      <div className="flex rounded-xl bg-secondary p-0.5">
-                        {(["default", "underclassman", "upperclassman"] as LunchOverride[]).map((opt) => (
-                          <button
-                            type="button"
-                            key={opt}
-                            onClick={() => onSetBlockLunchOverride(block, opt)}
-                            className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-all ${
-                              override === opt
-                                ? "bg-card text-foreground shadow-sm"
-                                : "text-muted-foreground"
-                            }`}
-                          >
-                            {opt === "default"
-                              ? "Default"
-                              : opt === "underclassman"
-                              ? "Under"
-                              : "Upper"}
-                          </button>
-                        ))}
+          <div className="mb-5 rounded-2xl border border-border/70 bg-secondary/35">
+            <button
+              type="button"
+              onClick={() => setOverridesOpen((v) => !v)}
+              aria-expanded={overridesOpen}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+            >
+              <div className="min-w-0">
+                <span className="block text-xs font-semibold text-foreground">Lunch Timing by Block</span>
+                <span className="block text-[11px] text-muted-foreground">
+                  {customOverrideCount === 0
+                    ? "Using default for all blocks"
+                    : `${customOverrideCount} block${customOverrideCount === 1 ? "" : "s"} customized`}
+                </span>
+              </div>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${
+                  overridesOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {overridesOpen && (
+              <div className="border-t border-border/60 px-4 pb-4 pt-3">
+                <p className="mb-3 text-xs text-muted-foreground/80">
+                  Override lunch timing for specific blocks when they fall before lunch.
+                </p>
+                <div className="space-y-2">
+                  {BLOCKS.map((block) => {
+                    const override = data.blockLunchOverrides?.[block] ?? "default";
+                    const blockName = data.blockNames[block];
+                    return (
+                      <div key={block} className="flex items-center gap-2.5">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+                          {block}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          {blockName && (
+                            <p className="mb-1 truncate text-xs text-muted-foreground">{blockName}</p>
+                          )}
+                          <div className="flex rounded-xl bg-secondary p-0.5">
+                            {(["default", "underclassman", "upperclassman"] as LunchOverride[]).map((opt) => (
+                              <button
+                                type="button"
+                                key={opt}
+                                onClick={() => onSetBlockLunchOverride(block, opt)}
+                                className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-all ${
+                                  override === opt
+                                    ? "bg-card text-foreground shadow-sm"
+                                    : "text-muted-foreground"
+                                }`}
+                              >
+                                {opt === "default"
+                                  ? "Default"
+                                  : opt === "underclassman"
+                                  ? "1st"
+                                  : "2nd"}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Reset */}

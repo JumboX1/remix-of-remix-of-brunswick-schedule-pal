@@ -140,4 +140,67 @@ export function isSchoolDay(date: Date): boolean {
   return false;
 }
 
+export interface CalendarEventSpan {
+  startDate: Date;
+  endDate: Date;
+  reason: string;
+  type: SchoolDayInfo["type"];
+}
+
+function parseKey(key: string): Date {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Returns upcoming notable calendar events grouped across consecutive days with the same reason. */
+export function getUpcomingCalendarEvents(fromDate: Date, limit = 4): CalendarEventSpan[] {
+  const start = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+  const combined: Record<string, SchoolDayInfo> = { ...CALENDAR_DATA, ...dbOverrides };
+  const keys = Object.keys(combined).sort();
+  const spans: CalendarEventSpan[] = [];
+
+  for (const key of keys) {
+    const date = parseKey(key);
+    if (date < start) continue;
+    const info = combined[key];
+    if (!info) continue;
+    const prev = spans[spans.length - 1];
+    if (prev) {
+      const diffDays = Math.round((date.getTime() - prev.endDate.getTime()) / 86_400_000);
+      const sameEvent = prev.reason === info.reason && prev.type === info.type;
+      const holidayInsideBreak = prev.type === "break" && (info.type === "holiday" || info.type === "break");
+      if (diffDays === 1 && (sameEvent || holidayInsideBreak)) {
+        prev.endDate = date;
+        continue;
+      }
+    }
+    if (spans.length >= limit) break;
+    spans.push({ startDate: date, endDate: date, reason: info.reason, type: info.type });
+  }
+  return spans;
+}
+
+/** Returns notable calendar events falling within a given month (0-indexed). */
+export function getMonthCalendarEvents(year: number, month: number): CalendarEventSpan[] {
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const spans: CalendarEventSpan[] = [];
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+    const info = getSchoolDayInfo(date);
+    if (!info) continue;
+    const prev = spans[spans.length - 1];
+    if (prev) {
+      const diffDays = Math.round((date.getTime() - prev.endDate.getTime()) / 86_400_000);
+      const sameEvent = prev.reason === info.reason && prev.type === info.type;
+      const holidayInsideBreak = prev.type === "break" && (info.type === "holiday" || info.type === "break");
+      if (diffDays === 1 && (sameEvent || holidayInsideBreak)) {
+        prev.endDate = date;
+        continue;
+      }
+    }
+    spans.push({ startDate: date, endDate: date, reason: info.reason, type: info.type });
+  }
+  return spans;
+}
+
 export const CALENDAR_LAST_UPDATED = "2026-09-13";
