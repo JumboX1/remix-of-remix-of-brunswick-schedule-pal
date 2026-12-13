@@ -148,8 +148,11 @@ export function DayScheduleView({
                   </p>
                 )}
               </div>
+              {key && onEditNote && !note && !isActive && (
+                <StickyNote aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50" />
+              )}
               {isActive && (
-                <span className="flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-1">
+                <span className="flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-1 max-[359px]:hidden">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
                   <span className="text-[10px] font-bold tracking-wider text-accent">NOW</span>
                 </span>
@@ -275,7 +278,7 @@ function WeekendPreview({
         }
 
         return (
-          <div key={toDateKey(date)} className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-sm">
+          <div key={toDateKey(date)} className="surface-card overflow-hidden rounded-xl">
             <button
               type="button"
               onClick={() => onSelectDate?.(date)}

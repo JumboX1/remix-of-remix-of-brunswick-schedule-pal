@@ -65,7 +65,7 @@ function Row({ item, last }: { item: LinkItem; last: boolean }) {
         <img src={item.icon as string} alt="" className="h-9 w-9 shrink-0 rounded-lg shadow-sm" />
       ) : (
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-          <Icon className="h-[18px] w-[18px] text-primary" />
+          <Icon aria-hidden="true" className="h-[18px] w-[18px] text-primary" />
         </span>
       )}
       <span className="min-w-0 flex-1">
@@ -112,7 +112,7 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
   const upcomingEvents = useMemo(() => getUpcomingCalendarEvents(new Date(), 4), []);
 
   return (
-    <div className="flex flex-1 flex-col animate-page-in">
+    <div role="main" className="flex flex-1 flex-col animate-page-in">
       <header className="px-5 pb-1 pt-4">
         <h1 className="text-[28px] leading-tight">More</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">Your schedule & school links</p>
@@ -150,7 +150,7 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
                     type="button"
                     onClick={() => onSetTheme(value)}
                     aria-pressed={active}
-                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all active:scale-[0.97] ${
+                    className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition-all active:scale-[0.97] ${
                       active
                         ? "surface-pill-selected"
                         : "text-muted-foreground hover:text-foreground"
@@ -221,7 +221,7 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
             <span className="h-1 w-1 rounded-full bg-muted-foreground/45" />
             <span className="h-px flex-1 bg-border" />
           </div>
-          <p className="mt-3 text-[8.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+          <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Built &amp; maintained by
           </p>
           <p className="mt-1.5 font-serif text-[15px] leading-none text-foreground">
@@ -229,7 +229,7 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
           </p>
           <a
             href="mailto:jwendell@brunswickschool.org"
-            className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[10.5px] font-medium tracking-wide text-muted-foreground transition-colors hover:text-accent active:scale-[0.98]"
+            className="mt-2.5 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-4 text-[10.5px] font-medium tracking-wide text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent active:scale-[0.98]"
           >
             <Mail className="h-3 w-3 opacity-70" />
             jwendell@brunswickschool.org

@@ -62,7 +62,7 @@ function MenuSection({ title, items }: { title: string; items: string[] }) {
 
 function EmptyState({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
   return (
-    <div className="mt-2 rounded-xl border border-border/60 bg-card p-8 text-center shadow-sm">
+    <div className="surface-card mt-2 rounded-xl p-8 text-center">
       <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-secondary">
         <Icon aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
       </span>
@@ -191,6 +191,19 @@ export function LunchMenu({ initialDate, classType = "underclassman", blockLunch
     navigator.vibrate?.(8);
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        step(event.key === "ArrowLeft" ? -1 : 1);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [step]);
+
   const dateKey = toKey(selectedDate);
   const items = menuData[dateKey];
   const todayKey = toKey(defaultDate());
@@ -244,16 +257,16 @@ export function LunchMenu({ initialDate, classType = "underclassman", blockLunch
   function renderEmpty() {
     const info = getSchoolDayInfo(selectedDate);
     if (closedDates.has(dateKey) || !isSchoolDay(selectedDate)) {
-      return <EmptyState icon={School} title="No School" body={info?.reason ? `${info.reason} — no lunch served` : "School is closed — no lunch served"} />;
+      return <EmptyState icon={School} title="No school" body={info?.reason ? `${info.reason} — no lunch served.` : "School is closed — no lunch served."} />;
     }
     if (!weekHasAnyMenu) {
-      return <EmptyState icon={ClipboardList} title="Menu Not Posted Yet" body="Brunswick has not posted lunch listings for this week yet" />;
+      return <EmptyState icon={ClipboardList} title="Menu not posted yet" body="Brunswick has not posted lunch listings for this week yet." />;
     }
-    return <EmptyState icon={ClipboardList} title="No Menu Listed" body="Brunswick hasn't posted a menu for this day" />;
+    return <EmptyState icon={ClipboardList} title="No menu listed" body="Brunswick hasn't posted a menu for this day." />;
   }
 
   return (
-    <div className="flex flex-1 flex-col animate-page-in">
+    <div role="main" className="flex flex-1 flex-col animate-page-in">
       <header className="flex items-end justify-between px-5 pb-1 pt-4">
         <div>
           <h1 className="text-[28px] leading-tight">Lunch</h1>
@@ -266,7 +279,7 @@ export function LunchMenu({ initialDate, classType = "underclassman", blockLunch
           onClick={fetchMenu}
           disabled={refreshing}
           aria-label="Refresh menu"
-          className="mb-1 flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-transform active:scale-[0.92] active:bg-secondary"
+          className="mb-1 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-all hover:bg-secondary active:scale-[0.92] active:bg-secondary"
         >
           <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
         </Button>
@@ -276,10 +289,10 @@ export function LunchMenu({ initialDate, classType = "underclassman", blockLunch
       <div className="px-4 pt-2">
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => step(-5)} aria-label="Previous week"
-            className="flex h-9 w-7 shrink-0 items-center justify-center rounded-full active:bg-secondary">
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-secondary active:bg-secondary">
             <ChevronLeft className="h-4 w-4 text-muted-foreground" />
           </button>
-          <div className="grid flex-1 grid-cols-5 gap-1.5">
+          <div className="grid min-w-0 flex-1 grid-cols-5 gap-1.5">
             {week.map((d) => {
               const k = toKey(d);
               const selected = k === dateKey;
@@ -293,7 +306,7 @@ export function LunchMenu({ initialDate, classType = "underclassman", blockLunch
                   onClick={() => { setSelectedDate(d); navigator.vibrate?.(8); }}
                   aria-label={d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
                   aria-pressed={selected}
-                  className={`flex flex-col items-center rounded-xl py-2 transition-all active:scale-[0.96] ${
+                  className={`flex min-w-0 flex-col items-center rounded-xl py-2 transition-all active:scale-[0.96] ${
                     selected ? (isNow ? "surface-pill-today" : "surface-pill-selected") : "surface-card"
                   } ${off && !selected ? "opacity-40" : ""}`}
                 >
@@ -307,7 +320,7 @@ export function LunchMenu({ initialDate, classType = "underclassman", blockLunch
             })}
           </div>
           <button type="button" onClick={() => step(5)} aria-label="Next week"
-            className="flex h-9 w-7 shrink-0 items-center justify-center rounded-full active:bg-secondary">
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-secondary active:bg-secondary">
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </button>
         </div>
@@ -327,7 +340,7 @@ export function LunchMenu({ initialDate, classType = "underclassman", blockLunch
           </div>
           {!isDefault && (
             <button type="button" onClick={() => setSelectedDate(defaultDate())}
-              className="shrink-0 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent transition-transform active:scale-95">
+              className="min-h-10 shrink-0 rounded-full bg-accent/10 px-3.5 text-xs font-semibold text-accent transition-transform active:scale-95">
               {isWeekend(new Date()) ? "Next week" : "Today"}
             </button>
           )}

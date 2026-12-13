@@ -53,7 +53,7 @@ export function AlertBanner() {
   if (!alert) return null;
 
   return (
-    <div className="mx-5 mb-2 flex items-center gap-3 rounded-2xl bg-destructive/10 border border-destructive/20 px-4 py-3">
+    <div role="alert" className="mx-5 mb-2 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/10 px-4 py-3">
       <CloudSnow aria-hidden="true" className="h-5 w-5 shrink-0 text-destructive" />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-destructive truncate">{alert.reason}</p>

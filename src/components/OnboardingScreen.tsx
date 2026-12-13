@@ -7,7 +7,7 @@ interface OnboardingScreenProps {
 
 export function OnboardingScreen({ onSelect }: OnboardingScreenProps) {
   return (
-    <div className="flex min-h-screen min-h-[100dvh] flex-col items-center justify-center bg-background px-6 safe-top">
+    <main className="flex min-h-screen min-h-[100dvh] flex-col items-center justify-center bg-background px-6 safe-top">
       <div className="w-full max-w-sm text-center animate-page-in">
         <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
           WickCentral · Upper School
@@ -39,10 +39,10 @@ export function OnboardingScreen({ onSelect }: OnboardingScreenProps) {
           </button>
         </div>
 
-        <p className="mt-8 text-[11px] leading-relaxed text-muted-foreground/70">
+        <p className="mt-8 text-[11px] leading-relaxed text-muted-foreground">
           Works offline · Saved only on your device
         </p>
       </div>
-    </div>
+    </main>
   );
 }

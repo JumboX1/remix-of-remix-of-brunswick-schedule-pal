@@ -37,7 +37,7 @@ export function BottomTabs({ active, onChange }: BottomTabsProps) {
                   isActive ? "bg-primary/10 dark:bg-accent/15" : "bg-transparent"
                 }`}
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.3 : 1.8} />
+                <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.3 : 1.8} />
               </span>
               <span className={`text-[10px] tracking-wide ${isActive ? "font-bold" : "font-medium"}`}>{label}</span>
             </button>

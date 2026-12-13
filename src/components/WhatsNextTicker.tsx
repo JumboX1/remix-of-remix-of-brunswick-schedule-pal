@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { ChevronRight } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import {
   ScheduleSlot,
   Block,
@@ -130,7 +130,7 @@ export function WhatsNextTicker({ slots, blockNames, blockRooms, selectedDate, o
       type="button"
       onClick={() => onSelectDate?.(nextDayInfo.date)}
       disabled={!onSelectDate}
-      className="mt-2 flex w-full items-center justify-between gap-3 rounded-xl border border-border/60 bg-card px-4 py-2.5 text-left shadow-sm transition-transform active:scale-[0.98]"
+      className="surface-card mt-2 flex w-full items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left transition-transform active:scale-[0.98]"
     >
       <div className="min-w-0">
         <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/70">
@@ -160,8 +160,11 @@ export function WhatsNextTicker({ slots, blockNames, blockRooms, selectedDate, o
   if (tickerInfo.status === "done") {
     return (
       <div className="mx-4 mb-3">
-        <div className="rounded-xl bg-secondary px-4 py-3">
-          <p className="text-sm font-medium text-foreground">School's done for today</p>
+        <div className="surface-card flex items-center gap-3 rounded-xl px-4 py-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10">
+            <Check aria-hidden="true" className="h-4 w-4 text-accent" />
+          </span>
+          <p className="text-sm font-medium text-foreground">School’s done for today</p>
         </div>
         {nextDayCard}
       </div>
@@ -220,8 +223,8 @@ export function WhatsNextTicker({ slots, blockNames, blockRooms, selectedDate, o
           <>
             <div className="mt-3 border-t" style={{ borderColor: "var(--hero-divider)" }} />
             <div className="mt-2.5 flex items-center justify-between pb-0.5">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-medium uppercase tracking-wider opacity-60">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="shrink-0 text-[10px] font-medium uppercase tracking-wider opacity-60">
                   Next
                 </span>
                 {tickerInfo.nextBlock && (
@@ -232,12 +235,12 @@ export function WhatsNextTicker({ slots, blockNames, blockRooms, selectedDate, o
                     {tickerInfo.nextBlock}
                   </span>
                 )}
-                <span className="text-sm font-medium opacity-80">
+                <span className="truncate text-sm font-medium opacity-80">
                   {tickerInfo.nextLabel}
                 </span>
               </div>
               {tickerInfo.nextTime && (
-                <span className="text-xs tabular-nums opacity-60">
+                <span className="shrink-0 text-xs tabular-nums opacity-60">
                   {tickerInfo.nextTime}
                 </span>
               )}

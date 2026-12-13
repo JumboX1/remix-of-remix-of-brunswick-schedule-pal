@@ -44,7 +44,7 @@ export function WeekBar({ selectedDate, onSelectDate }: WeekBarProps) {
             aria-pressed={isSelected}
             aria-label={`${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}${isToday ? ", today" : ""}`}
             className={`
-              relative flex flex-1 flex-col items-center rounded-2xl py-2.5 transition-all active:scale-[0.96]
+              relative flex min-w-0 flex-1 flex-col items-center rounded-2xl py-2.5 transition-all active:scale-[0.96]
               ${isSelected && isToday
                 ? "surface-pill-today"
                 : isSelected
@@ -85,19 +85,19 @@ export function WeekBar({ selectedDate, onSelectDate }: WeekBarProps) {
 
             {/* Block letters or OFF indicator */}
             {blocks.length > 0 ? (
-              <span className={`mt-1.5 text-[8px] font-bold tracking-[0.08em] leading-none ${
-                isSelected ? "opacity-60" : "text-muted-foreground/50"
+              <span className={`mt-1.5 max-w-full truncate px-0.5 text-[9px] font-bold tracking-[0.04em] leading-none ${
+                isSelected ? "opacity-70" : "text-muted-foreground/70"
               }`}>
                 {blocks.join("·")}
               </span>
             ) : noSchool ? (
-              <span className={`mt-1.5 text-[8px] font-bold leading-none ${
+              <span className={`mt-1.5 text-[9px] font-bold leading-none ${
                 isSelected ? "opacity-60" : "text-muted-foreground/40"
               }`}>
                 OFF
               </span>
             ) : (
-              <span className="mt-1.5 text-[8px] leading-none opacity-0">·</span>
+              <span className="mt-1.5 text-[9px] leading-none opacity-0">·</span>
             )}
 
             {isEarlyDismissal && (

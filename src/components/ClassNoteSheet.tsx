@@ -27,6 +27,7 @@ export function ClassNoteSheet({
     if (target) onSave(target.key, value);
     onClose();
   };
+  const unchanged = text.trim() === (target?.text ?? "");
 
   return (
     <Drawer open={!!target} onOpenChange={(open) => !open && onClose()} shouldScaleBackground={false}>
@@ -40,8 +41,12 @@ export function ClassNoteSheet({
               <button
                 key={tag}
                 type="button"
-                onClick={() => setText((t) => (t.trim() ? `${t.trim()} · ${tag}` : tag))}
-                className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-transform active:scale-[0.97]"
+                onClick={() => setText((current) => {
+                  const clean = current.trim();
+                  if (!clean) return tag;
+                  return clean.split(" · ").includes(tag) ? clean : `${clean} · ${tag}`;
+                })}
+                className="min-h-10 rounded-full border border-border px-3.5 text-xs font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground active:scale-[0.97]"
               >
                 {tag}
               </button>
@@ -56,7 +61,7 @@ export function ClassNoteSheet({
             onChange={(e) => setText(e.target.value)}
             rows={3}
             placeholder="Quiz on chapter 4, bring calculator…"
-            className="mt-3 w-full resize-none rounded-xl border border-input bg-background px-3.5 py-3 text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="mt-3 w-full resize-none rounded-xl border border-input bg-background px-3.5 py-3 text-base text-foreground placeholder:text-muted-foreground/70 focus:border-accent"
           />
           <p className="mt-1 text-right text-[10px] tabular-nums text-muted-foreground">
             {text.length}/{NOTE_MAX_LENGTH}
@@ -67,7 +72,7 @@ export function ClassNoteSheet({
               <button
                 type="button"
                 onClick={() => save("")}
-                className="rounded-xl border border-border px-4 py-3 text-sm font-semibold text-destructive transition-transform active:scale-[0.98]"
+                className="min-h-12 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-destructive transition-all hover:bg-destructive/5 active:scale-[0.98]"
               >
                 Delete
               </button>
@@ -75,7 +80,8 @@ export function ClassNoteSheet({
             <button
               type="button"
               onClick={() => save(text)}
-              className="surface-cta flex-1 rounded-xl py-3 text-sm font-semibold transition-transform active:scale-[0.98]"
+              disabled={unchanged}
+              className="surface-cta min-h-12 flex-1 rounded-xl py-3 text-sm font-semibold transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100"
             >
               Save note
             </button>

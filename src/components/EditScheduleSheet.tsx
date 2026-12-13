@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X, RotateCcw, ChevronDown } from "lucide-react";
 import { BLOCKS, Block, ClassType } from "@/lib/schedule";
 import { UserScheduleData, LunchOverride } from "@/hooks/useUserData";
+import { useDialogBehavior } from "@/hooks/useDialogBehavior";
 
 interface EditScheduleSheetProps {
   open: boolean;
@@ -27,20 +28,11 @@ export function EditScheduleSheet({
   const [confirmReset, setConfirmReset] = useState(false);
   const [overridesOpen, setOverridesOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogBehavior(open, onClose, dialogRef, closeButtonRef);
 
   useEffect(() => {
-    if (!open) return;
-    // Only focus the close button when the sheet first opens, not on every
-    // parent re-render (typing in a field re-renders the parent, which used
-    // to re-run this effect and yank focus back to the X button).
-    closeButtonRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCloseRef.current();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    if (open) setConfirmReset(false);
   }, [open]);
 
   if (!open) return null;
@@ -52,13 +44,15 @@ export function EditScheduleSheet({
   return (
     <div className="fixed inset-0 z-50 flex flex-col">
       {/* Backdrop */}
-      <div className="sheet-scrim absolute inset-0 backdrop-blur-sm" onClick={onClose} />
+      <div aria-hidden="true" className="sheet-scrim absolute inset-0 backdrop-blur-sm" onClick={onClose} />
 
       {/* Sheet */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-schedule-title"
+        tabIndex={-1}
         className="surface-sheet relative mx-auto mt-auto flex max-h-[88dvh] w-full max-w-lg flex-col overscroll-contain rounded-t-3xl bg-card shadow-2xl safe-bottom animate-in slide-in-from-bottom duration-300"
       >
         {/* Handle */}
@@ -74,7 +68,7 @@ export function EditScheduleSheet({
             type="button"
             onClick={onClose}
             aria-label="Close edit schedule"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary active:bg-border"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary transition-colors hover:bg-border/70 active:bg-border"
           >
             <X className="h-4 w-4 text-foreground" />
           </button>
@@ -93,6 +87,7 @@ export function EditScheduleSheet({
                   type="button"
                   key={type}
                   onClick={() => onSetClassType(type)}
+                  aria-pressed={data.classType === type}
                   className={`flex-1 rounded-xl px-3 py-2 text-center transition-all ${
                     data.classType === type
                       ? "surface-segment-active"
@@ -143,6 +138,7 @@ export function EditScheduleSheet({
                       if (e.key === "Enter") e.currentTarget.blur();
                     }}
                     placeholder={`Block ${block}`}
+                    maxLength={60}
                     aria-label={`Block ${block} class name`}
                     className="w-full min-w-0 flex-1 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-accent"
                   />
@@ -165,6 +161,7 @@ export function EditScheduleSheet({
                       if (e.key === "Enter") e.currentTarget.blur();
                     }}
                     placeholder="Room"
+                    maxLength={20}
                     aria-label={`Block ${block} room`}
                     className="w-[5.25rem] shrink-0 rounded-xl border border-border bg-background px-2.5 py-2.5 text-base outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-accent"
                   />
@@ -221,7 +218,9 @@ export function EditScheduleSheet({
                                 type="button"
                                 key={opt}
                                 onClick={() => onSetBlockLunchOverride(block, opt)}
-                                className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-all ${
+                                aria-pressed={override === opt}
+                                aria-label={`${block} block lunch: ${opt === "default" ? "Default" : opt === "underclassman" ? "First lunch" : "Second lunch"}`}
+                                className={`flex min-h-9 flex-1 items-center justify-center rounded-lg px-2 py-1.5 text-[11px] font-medium transition-all ${
                                   override === opt
                                     ? "surface-segment-active"
                                     : "text-muted-foreground"
@@ -253,28 +252,33 @@ export function EditScheduleSheet({
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm text-muted-foreground transition-colors active:bg-secondary"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset All Data
+                Reset Schedule
               </button>
             ) : (
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onReset();
-                    setConfirmReset(false);
-                    onClose();
-                  }}
-                  className="flex-1 rounded-xl bg-destructive px-4 py-3 text-sm font-medium text-destructive-foreground"
-                >
-                  Confirm Reset
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmReset(false)}
-                  className="flex-1 rounded-xl border border-border px-4 py-3 text-sm"
-                >
-                  Cancel
-                </button>
+              <div>
+                <p className="mb-2.5 text-center text-xs leading-relaxed text-muted-foreground">
+                  This clears class names, rooms, grade and lunch timing overrides.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onReset();
+                      setConfirmReset(false);
+                      onClose();
+                    }}
+                    className="min-h-12 flex-1 rounded-xl bg-destructive px-4 py-3 text-sm font-medium text-destructive-foreground transition-opacity hover:opacity-90"
+                  >
+                    Confirm Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="min-h-12 flex-1 rounded-xl border border-border px-4 py-3 text-sm transition-colors hover:bg-secondary"
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             )}
           </div>

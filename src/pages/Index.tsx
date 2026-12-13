@@ -137,8 +137,6 @@ export default function SchedulePage() {
   return (
     <div className="flex min-h-screen min-h-[100dvh] flex-col bg-background safe-top">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
-      <div className="h-[env(safe-area-inset-top)]" />
-
       {activeTab === "schedule" ? (
         <>
           {/* Top Bar */}
@@ -184,18 +182,18 @@ export default function SchedulePage() {
               <button
                 type="button"
                 onClick={() => navigate(-7)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full active:bg-secondary"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-secondary active:bg-secondary"
               >
                 <span className="sr-only">Previous week</span>
                 <ChevronLeft className="h-4 w-4 text-muted-foreground" />
               </button>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <WeekBar selectedDate={selectedDate} onSelectDate={setSelectedDate} />
               </div>
               <button
                 type="button"
                 onClick={() => navigate(7)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full active:bg-secondary"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-secondary active:bg-secondary"
               >
                 <span className="sr-only">Next week</span>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -207,7 +205,7 @@ export default function SchedulePage() {
                 <button
                   type="button"
                   onClick={() => setSelectedDate(new Date())}
-                  className="rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent transition-transform active:scale-95"
+                  className="min-h-10 rounded-full bg-accent/10 px-4 text-xs font-semibold text-accent transition-transform active:scale-95"
                 >
                   Back to today
                 </button>
