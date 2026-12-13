@@ -1,0 +1,36 @@
+import type { Block } from "@/lib/schedule";
+
+export const CLASS_NOTES_KEY = "brunswick-class-notes-v1";
+export const NOTE_MAX_LENGTH = 280;
+export const NOTE_KEEP_DAYS = 30;
+
+export type ClassNotes = Record<string, string>;
+
+export function noteKey(date: Date, block: Block): string {
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${m}-${d}:${block}`;
+}
+
+/** Sets or clears a note; blank text removes it and text is capped at NOTE_MAX_LENGTH. */
+export function setNote(notes: ClassNotes, key: string, text: string): ClassNotes {
+  const next = { ...notes };
+  const clean = text.trim().slice(0, NOTE_MAX_LENGTH);
+  if (clean) next[key] = clean;
+  else delete next[key];
+  return next;
+}
+
+/** Drops malformed entries and notes older than NOTE_KEEP_DAYS before `today`. */
+export function pruneNotes(value: unknown, today: Date): ClassNotes {
+  if (!value || typeof value !== "object") return {};
+  const cutoff = new Date(today.getFullYear(), today.getMonth(), today.getDate() - NOTE_KEEP_DAYS);
+  const out: ClassNotes = {};
+  for (const [key, text] of Object.entries(value as Record<string, unknown>)) {
+    const match = /^(\d{4})-(\d{2})-(\d{2}):[A-G]$/.exec(key);
+    if (!match || typeof text !== "string" || !text.trim()) continue;
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    if (date >= cutoff) out[key] = text.slice(0, NOTE_MAX_LENGTH);
+  }
+  return out;
+}

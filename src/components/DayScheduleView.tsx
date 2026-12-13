@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, StickyNote } from "lucide-react";
 import { ScheduleSlot, Block, getDaySchedule, getBlocksForDate, ClassType } from "@/lib/schedule";
 import { getSchoolDayInfo, isSchoolDay } from "@/lib/schoolCalendar";
+import { noteKey } from "@/lib/classNotes";
+import type { NoteTarget } from "@/components/ClassNoteSheet";
 
 interface DayScheduleViewProps {
   slots: ScheduleSlot[];
@@ -13,6 +15,8 @@ interface DayScheduleViewProps {
   blockLunchOverrides?: Record<Block, string>;
   onOpenLunch?: (date: Date) => void;
   onSelectDate?: (date: Date) => void;
+  notes?: Record<string, string>;
+  onEditNote?: (target: NoteTarget) => void;
 }
 
 export function DayScheduleView({
@@ -25,6 +29,8 @@ export function DayScheduleView({
   blockLunchOverrides,
   onOpenLunch,
   onSelectDate,
+  notes = {},
+  onEditNote,
 }: DayScheduleViewProps) {
   const schoolInfo = getSchoolDayInfo(selectedDate);
   const [now, setNow] = useState(() => new Date());
@@ -37,7 +43,7 @@ export function DayScheduleView({
   // No school (non-weekend)
   if (!isWeekend && slots.length === 0 && schoolInfo && schoolInfo.type !== "early_dismissal") {
     return (
-      <div className="mt-2 flex flex-col items-center justify-center rounded-xl border border-border/70 bg-card px-6 py-14 text-center shadow-sm animate-page-in">
+      <div className="surface-card mt-2 flex flex-col items-center justify-center rounded-xl px-6 py-14 text-center shadow-sm animate-page-in">
         <p className="font-serif text-2xl text-foreground">{schoolInfo.reason}</p>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {schoolInfo.type === "break" ? "Enjoy your break" : "No classes today"}
@@ -56,6 +62,7 @@ export function DayScheduleView({
         classType={classType}
         blockLunchOverrides={blockLunchOverrides}
         onSelectDate={onSelectDate}
+        notes={notes}
       />
     );
   }
@@ -96,6 +103,8 @@ export function DayScheduleView({
           room && isClass ? room : "",
           `${duration} min`,
         ].filter(Boolean);
+        const key = slot.block && isClass ? noteKey(selectedDate, slot.block) : "";
+        const note = key ? notes[key] : undefined;
         const cardClass = `relative flex w-full items-stretch overflow-hidden rounded-xl text-left transition-all duration-300 active:scale-[0.98] ${
           slot.type === "assembly"
             ? "surface-slot-assembly"
@@ -132,6 +141,12 @@ export function DayScheduleView({
                 <p className={`mt-0.5 text-[11px] ${isFilled ? "opacity-70" : "text-muted-foreground"}`}>
                   {subtitleParts.join(" · ")}
                 </p>
+                {note && (
+                  <p className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-accent">
+                    <StickyNote aria-hidden="true" className="mt-px h-3 w-3 shrink-0" />
+                    <span className="line-clamp-2">{note}</span>
+                  </p>
+                )}
               </div>
               {isActive && (
                 <span className="flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-1">
@@ -171,6 +186,25 @@ export function DayScheduleView({
           );
         }
 
+        if (key && onEditNote) {
+          return (
+            <button
+              type="button"
+              key={`${slot.label}-${slot.start}-${slot.end}`}
+              onClick={() => onEditNote({
+                key,
+                title: displayTitle,
+                subtitle: `${selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} · ${slot.start}–${slot.end}`,
+                text: note ?? "",
+              })}
+              aria-label={`${note ? "Edit" : "Add"} note for ${displayTitle}`}
+              className={cardClass}
+            >
+              {cardBody}
+            </button>
+          );
+        }
+
         return (
           <div key={`${slot.label}-${slot.start}-${slot.end}`} className={cardClass}>
             {cardBody}
@@ -190,7 +224,9 @@ function WeekendPreview({
   classType,
   blockLunchOverrides,
   onSelectDate,
+  notes,
 }: {
+  notes?: Record<string, string>;
   selectedDate: Date;
   blockNames: Record<Block, string>;
   blockRooms?: Record<Block, string>;
@@ -272,6 +308,9 @@ function WeekendPreview({
                       </span>
                     )}
                     <span className="min-w-0 flex-1 truncate text-sm text-foreground">{title}</span>
+                    {slot.block && slot.type === "class" && notes?.[noteKey(date, slot.block)] && (
+                      <StickyNote aria-label="Has note" className="h-3.5 w-3.5 shrink-0 text-accent" />
+                    )}
                     {room && slot.type === "class" && (
                       <span className="shrink-0 text-[11px] text-muted-foreground">{room}</span>
                     )}

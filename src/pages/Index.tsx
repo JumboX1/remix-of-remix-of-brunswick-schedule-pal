@@ -11,6 +11,8 @@ import { AlertBanner } from "@/components/AlertBanner";
 import { WhatsNextTicker } from "@/components/WhatsNextTicker";
 import { BottomTabs, AppTab } from "@/components/BottomTabs";
 import { useUserData } from "@/hooks/useUserData";
+import { useClassNotes } from "@/hooks/useClassNotes";
+import { ClassNoteSheet, NoteTarget } from "@/components/ClassNoteSheet";
 import { useTheme } from "@/hooks/useTheme";
 import { getDaySchedule, getBlocksForDate, getRotationDayNumber, ClassType } from "@/lib/schedule";
 import { getSchoolDayInfo, subscribeCalendar } from "@/lib/schoolCalendar";
@@ -24,6 +26,8 @@ export default function SchedulePage() {
   const [calendarRevision, setCalendarRevision] = useState(0);
   const { data, updateBlockName, updateBlockRoom, setClassType, setOnboarded, setBlockLunchOverride, resetAll } = useUserData();
   const { theme, setTheme } = useTheme();
+  const { notes, saveNote } = useClassNotes();
+  const [noteTarget, setNoteTarget] = useState<NoteTarget | null>(null);
 
   // Device-local calendar; Lunch is the sole live school-data entry point.
   useEffect(() => subscribeCalendar(() => setCalendarRevision((revision) => revision + 1)), []);
@@ -48,7 +52,7 @@ export default function SchedulePage() {
 
   // Keyboard arrow navigation on desktop/iPad when no sheet is open
   useEffect(() => {
-    if (activeTab !== "schedule" || editOpen || monthOpen) return;
+    if (activeTab !== "schedule" || editOpen || monthOpen || noteTarget) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
@@ -57,7 +61,7 @@ export default function SchedulePage() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeTab, editOpen, monthOpen, navigate]);
+  }, [activeTab, editOpen, monthOpen, noteTarget, navigate]);
 
   const handleOpenLunch = useCallback((date: Date) => {
     setLunchDate(new Date(date));
@@ -239,6 +243,8 @@ export default function SchedulePage() {
               blockLunchOverrides={data.blockLunchOverrides}
               onOpenLunch={handleOpenLunch}
               onSelectDate={setSelectedDate}
+              notes={notes}
+              onEditNote={setNoteTarget}
             />
           </main>
         </>
@@ -270,6 +276,8 @@ export default function SchedulePage() {
         onSetBlockLunchOverride={setBlockLunchOverride}
         onReset={resetAll}
       />
+
+      <ClassNoteSheet target={noteTarget} onClose={() => setNoteTarget(null)} onSave={saveNote} />
 
       <MonthCalendarSheet
         open={monthOpen}
