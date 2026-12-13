@@ -68,11 +68,6 @@ export default function SchedulePage() {
     setActiveTab("lunch");
   }, []);
 
-  const handleJumpToDate = useCallback((date: Date) => {
-    setSelectedDate(new Date(date));
-    setActiveTab("schedule");
-  }, []);
-
   // Swipe left/right to move one day
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
   const onTouchStart = useCallback((e: React.TouchEvent) => {
@@ -257,7 +252,6 @@ export default function SchedulePage() {
           onOpenEditSchedule={() => setEditOpen(true)}
           theme={theme}
           onSetTheme={setTheme}
-          onJumpToDate={handleJumpToDate}
         />
       )}
       </div>

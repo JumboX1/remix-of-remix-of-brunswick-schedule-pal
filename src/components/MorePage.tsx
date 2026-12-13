@@ -1,10 +1,8 @@
-import { useMemo } from "react";
 import {
   ChevronRight, CalendarDays, Mail, BookOpen, Globe, UtensilsCrossed, ArrowUpRight,
   Sun, Moon, Laptop,
 } from "lucide-react";
 import wickcaresIcon from "@/assets/wickcares-icon.webp";
-import { getUpcomingCalendarEvents } from "@/lib/schoolCalendar";
 import { ThemePreference } from "@/hooks/useTheme";
 
 type LinkItem = {
@@ -48,7 +46,6 @@ interface MorePageProps {
   onOpenEditSchedule?: () => void;
   theme?: ThemePreference;
   onSetTheme?: (theme: ThemePreference) => void;
-  onJumpToDate?: (date: Date) => void;
 }
 
 function Row({ item, last }: { item: LinkItem; last: boolean }) {
@@ -99,17 +96,7 @@ const THEME_OPTIONS: { value: ThemePreference; label: string; Icon: typeof Sun }
   { value: "system", label: "Auto", Icon: Laptop },
 ];
 
-function formatRelativeDays(target: Date): string {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const diff = Math.round((target.getTime() - today.getTime()) / 86_400_000);
-  if (diff <= 0) return "Today";
-  if (diff === 1) return "Tomorrow";
-  return `In ${diff} days`;
-}
-
-export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJumpToDate }: MorePageProps) {
-  const upcomingEvents = useMemo(() => getUpcomingCalendarEvents(new Date(), 4), []);
+export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme }: MorePageProps) {
 
   return (
     <div role="main" className="flex flex-1 flex-col animate-page-in">
@@ -158,49 +145,6 @@ export function MorePage({ onOpenEditSchedule, theme = "system", onSetTheme, onJ
                   >
                     <Icon aria-hidden="true" className="h-3.5 w-3.5" />
                     {label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {upcomingEvents.length > 0 && (
-          <section className="mt-6">
-            <h2 className="mb-2 px-1 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-              Upcoming Dates
-            </h2>
-            <div className="surface-card overflow-hidden rounded-xl">
-              {upcomingEvents.map((evt, i) => {
-                const sameDay = evt.startDate.getTime() === evt.endDate.getTime();
-                const dateLabel = sameDay
-                  ? evt.startDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
-                  : `${evt.startDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${evt.endDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
-                return (
-                  <button
-                    type="button"
-                    key={`${evt.reason}-${evt.startDate.toISOString()}`}
-                    onClick={() => onJumpToDate?.(evt.startDate)}
-                    className="relative flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors active:bg-secondary"
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className={`h-2 w-2 shrink-0 rounded-full ${
-                          evt.type === "early_dismissal" ? "bg-accent" : "bg-primary/40"
-                        }`}
-                      />
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-foreground">{evt.reason}</span>
-                        <span className="block text-xs text-muted-foreground">{dateLabel}</span>
-                      </span>
-                    </span>
-                    <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">
-                      {formatRelativeDays(evt.startDate)}
-                    </span>
-                    {i < upcomingEvents.length - 1 && (
-                      <span className="absolute bottom-0 left-9 right-0 h-px bg-border/70" />
-                    )}
                   </button>
                 );
               })}
