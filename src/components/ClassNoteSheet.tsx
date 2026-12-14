@@ -7,9 +7,11 @@ export interface NoteTarget {
   title: string;
   subtitle: string;
   text: string;
+  noteType?: "class" | "session";
 }
 
 const QUICK_TAGS = ["Quiz", "Test", "Homework due", "Bring laptop"];
+const SESSION_TAGS = ["Make up test", "Meet with teacher", "Extra help", "Bring laptop"];
 
 export function ClassNoteSheet({
   target,
@@ -37,7 +39,7 @@ export function ClassNoteSheet({
           <DrawerDescription className="mt-0.5 text-xs">{target?.subtitle}</DrawerDescription>
 
           <div className="mt-4 flex flex-wrap gap-1.5">
-            {QUICK_TAGS.map((tag) => (
+            {(target?.noteType === "session" ? SESSION_TAGS : QUICK_TAGS).map((tag) => (
               <button
                 key={tag}
                 type="button"
@@ -60,7 +62,7 @@ export function ClassNoteSheet({
             maxLength={NOTE_MAX_LENGTH}
             onChange={(e) => setText(e.target.value)}
             rows={3}
-            placeholder="Quiz on chapter 4, bring calculator…"
+            placeholder={target?.noteType === "session" ? "Make up math test, meet with teacher…" : "Quiz on chapter 4, bring calculator…"}
             className="mt-3 w-full resize-none rounded-xl border border-input bg-background px-3.5 py-3 text-base text-foreground placeholder:text-muted-foreground/70 focus:border-accent"
           />
           <p className="mt-1 text-right text-[10px] tabular-nums text-muted-foreground">

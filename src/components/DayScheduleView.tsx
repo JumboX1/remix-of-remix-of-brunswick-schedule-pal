@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronRight, StickyNote } from "lucide-react";
 import { ScheduleSlot, Block, getDaySchedule, getBlocksForDate, ClassType } from "@/lib/schedule";
 import { getSchoolDayInfo, isSchoolDay } from "@/lib/schoolCalendar";
-import { noteKey } from "@/lib/classNotes";
+import { slotNoteKey } from "@/lib/classNotes";
 import type { NoteTarget } from "@/components/ClassNoteSheet";
 
 interface DayScheduleViewProps {
@@ -103,7 +103,7 @@ export function DayScheduleView({
           room && isClass ? room : "",
           `${duration} min`,
         ].filter(Boolean);
-        const key = slot.block && isClass ? noteKey(selectedDate, slot.block) : "";
+        const key = slotNoteKey(selectedDate, slot);
         const note = key ? notes[key] : undefined;
         const cardClass = `relative flex w-full items-stretch overflow-hidden rounded-xl text-left transition-all duration-300 active:scale-[0.98] ${
           slot.type === "assembly"
@@ -197,6 +197,7 @@ export function DayScheduleView({
               onClick={() => onEditNote({
                 key,
                 title: displayTitle,
+                noteType: isClass ? "class" : "session",
                 subtitle: `${selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} · ${slot.start}–${slot.end}`,
                 text: note ?? "",
               })}
@@ -311,7 +312,7 @@ function WeekendPreview({
                       </span>
                     )}
                     <span className="min-w-0 flex-1 truncate text-sm text-foreground">{title}</span>
-                    {slot.block && slot.type === "class" && notes?.[noteKey(date, slot.block)] && (
+                    {notes?.[slotNoteKey(date, slot)] && (
                       <StickyNote aria-label="Has note" className="h-3.5 w-3.5 shrink-0 text-accent" />
                     )}
                     {room && slot.type === "class" && (
