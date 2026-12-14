@@ -1,7 +1,27 @@
 import { describe, it, expect } from "vitest";
-import { noteKey, slotNoteKey, pruneNotes, setNote, NOTE_MAX_LENGTH } from "@/lib/classNotes";
+import { appendNoteTag, noteKey, slotNoteKey, pruneNotes, setNote, NOTE_MAX_LENGTH } from "@/lib/classNotes";
 
 describe("class notes", () => {
+  it("adds quick reminders once without changing existing details", () => {
+    const text = appendNoteTag("Math chapter 4", "Make up test");
+    expect(text).toBe("Math chapter 4 · Make up test");
+    expect(appendNoteTag(text, "Make up test")).toBe(text);
+  });
+  it("never adds a partial reminder or exceeds the note limit", () => {
+    const full = "x".repeat(275);
+    expect(appendNoteTag(full, "Meet with teacher")).toBe(full);
+    expect(appendNoteTag("x".repeat(262), "Make up test")).toHaveLength(277);
+  });
+  it("keeps class, Flex, Advisory, and different dates independent", () => {
+    const notes = setNote(setNote(setNote({}, "2026-12-14:Flex", "Test"), "2026-12-14:Advisory", "Teacher"), "2026-12-15:Flex", "Extra help");
+    expect(setNote(notes, "2026-12-14:A", "Quiz")).toEqual({
+      "2026-12-14:Flex": "Test", "2026-12-14:Advisory": "Teacher", "2026-12-15:Flex": "Extra help", "2026-12-14:A": "Quiz",
+    });
+    expect(setNote(notes, "2026-12-14:Flex", "")).toEqual({ "2026-12-14:Advisory": "Teacher", "2026-12-15:Flex": "Extra help" });
+  });
+  it("rejects impossible dates when restoring notes", () => {
+    expect(pruneNotes({ "2026-02-31:Flex": "invalid", "2026-13-01:Advisory": "invalid" }, new Date(2026, 0, 1))).toEqual({});
+  });
   it("keys notes by date and block", () => {
     expect(noteKey(new Date(2026, 11, 9), "C")).toBe("2026-12-09:C");
   });

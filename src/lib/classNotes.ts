@@ -6,6 +6,14 @@ export const NOTE_KEEP_DAYS = 30;
 
 export type ClassNotes = Record<string, string>;
 
+/** Add a whole reminder once, never exceeding the same limit as typed notes. */
+export function appendNoteTag(text: string, tag: string): string {
+  const clean = text.trim();
+  if (clean.split(" · ").includes(tag)) return text;
+  const next = clean ? `${clean} · ${tag}` : tag;
+  return next.length <= NOTE_MAX_LENGTH ? next : text;
+}
+
 export function noteKey(date: Date, block: Block | "Flex" | "Advisory"): string {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
@@ -39,7 +47,8 @@ export function pruneNotes(value: unknown, today: Date): ClassNotes {
     const match = /^(\d{4})-(\d{2})-(\d{2}):(?:[A-G]|Flex|Advisory)$/.exec(key);
     if (!match || typeof text !== "string" || !text.trim()) continue;
     const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-    if (date >= cutoff) out[key] = text.slice(0, NOTE_MAX_LENGTH);
+    if (date.getFullYear() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[3])) continue;
+    if (date >= cutoff) out[key] = text.trim().slice(0, NOTE_MAX_LENGTH);
   }
   return out;
 }
